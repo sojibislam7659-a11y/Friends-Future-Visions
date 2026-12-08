@@ -26,10 +26,22 @@ let access=null,lang="bn";try{lang=localStorage.getItem("ffv-lang")==="en"?"en":
 const t=(bn,en)=>lang==="bn"?bn:en;
 function toast(message){let n=document.createElement("div");n.className="toast";n.textContent=message;document.body.append(n);setTimeout(()=>n.remove(),4200)}
 document.addEventListener("click",async event=>{
- const button=event.target.closest("[data-copy-payment-number]");
+ const numberButton=event.target.closest("[data-copy-payment-number]");
+ const amountButton=event.target.closest("[data-copy-payment-amount]");
+ if(!numberButton&&!amountButton)return;
+ const value=numberButton?.dataset.copyPaymentNumber||document.querySelector('#paymentSubmitForm [name="amount"]')?.value||"";
+ if(!value){toast("কপি করার মতো Amount পাওয়া যায়নি।",true);return}
+ try{await navigator.clipboard.writeText(value);toast(numberButton?"Payment number কপি হয়েছে।":"Payment amount কপি হয়েছে।")}
+ catch{toast("Copy করা যায়নি। হাতে কপি করুন।",true)}
+});
+document.addEventListener("click",event=>{
+ const button=event.target.closest("[data-print-payment-receipt]");
  if(!button)return;
- try{await navigator.clipboard.writeText(button.dataset.copyPaymentNumber||"");toast("Payment number কপি হয়েছে।")}
- catch{toast("Copy করা যায়নি। নম্বরটি হাতে কপি করুন।",true)}
+ const popup=window.open("","_blank","width=560,height=720");
+ if(!popup){toast("Receipt print window খোলা যায়নি। Browser popup allow করুন।",true);return}
+ const fields=[["Receipt No.",button.dataset.receipt||"—"],["Member",button.dataset.member||"—"],["Amount",button.dataset.amount||"—"],["Method",button.dataset.method||"—"],["Payment date",button.dataset.date||"—"],["Transaction ID",button.dataset.reference||"—"],["Sender",button.dataset.sender||"—"],["Status",button.dataset.status||"—"]];
+ popup.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Payment Receipt</title><style>body{font:15px Arial,sans-serif;color:#111;padding:28px;max-width:520px;margin:auto}h1{font-size:22px}table{width:100%;border-collapse:collapse}td{padding:10px 6px;border-bottom:1px solid #ddd}td:first-child{color:#555;width:38%}.foot{margin-top:24px;color:#555;font-size:12px}@media print{button{display:none}}</style></head><body><h1>Friends Future Vision Forever</h1><h2>Payment Receipt</h2><table>'+fields.map(([k,v])=>'<tr><td>'+esc(k)+'</td><td><strong>'+esc(v)+'</strong></td></tr>').join("")+'</table><p class="foot">Payment claim receipt. Approval is subject to Super Admin verification.</p><button onclick="window.print()">Print / Save PDF</button></body></html>');
+ popup.document.close();
 });
 async function optimizeImageFile(file,purpose="photo"){
  if(!file?.type?.startsWith("image/"))return file;
@@ -602,7 +614,7 @@ async function loadProofMonth(month,allProofs){
  const activeMethods=methods.filter(m=>m.active);
  const cards=await Promise.all(activeMethods.map(async m=>{
   const {data:u}=m.qr_path?await supabase.storage.from("payment-qr").createSignedUrl(m.qr_path,1800):{data:null};
-  return '<article class="payment-method-card"><div class="row"><strong>'+esc(m.method.toUpperCase())+'</strong><span class="pill">Active</span></div><p>'+esc(m.account_name||"")+'</p><p class="payment-number">'+esc(m.account_number||"নম্বর সেট করা হয়নি")+'</p>'+(m.account_number?'<button class="secondary" type="button" data-copy-payment-number="'+esc(m.account_number)+'">নম্বর কপি করুন</button>':"")+(u?.signedUrl?'<img class="payment-qr" loading="lazy" src="'+esc(u.signedUrl)+'" alt="Payment QR">':"")+'</article>';
+  return '<article class="payment-method-card"><div class="row"><strong>'+esc(m.method.toUpperCase())+'</strong><span class="pill">Active</span></div><p>'+esc(m.account_name||"")+'</p><p class="payment-number">'+esc(m.account_number||"নম্বর সেট করা হয়নি")+'</p>'+(m.account_number?'<div class="row"><button class="secondary" type="button" data-copy-payment-number="'+esc(m.account_number)+'">নম্বর কপি করুন</button><button type="button" data-select-payment-method="'+esc(m.method)+'">এই মাধ্যমে Send Money</button></div>':"")+'<p class="muted small">নম্বর কপি করে bKash/Nagad-এর অফিসিয়াল অ্যাপে Send Money সম্পন্ন করুন। OTP/PIN শুধু অফিসিয়াল অ্যাপেই দিন।</p>'+(u?.signedUrl?'<img class="payment-qr" loading="lazy" src="'+esc(u.signedUrl)+'" alt="Payment QR">':"")+'</article>';
  }));
  const base='<h1>Payment</h1><p class="lead">QR Scan করুন অথবা নম্বর কপি করে bKash / Nagad-এ Send Money করুন। তারপর Transaction ID জমা দিন; Super Admin যাচাই করে অনুমোদন করবেন।</p><div class="payment-method-grid">'+(cards.join("")||empty("Super Admin এখনো bKash/Nagad নম্বর সেট করেননি।"))+'</div>';
  if(isSuper){
@@ -664,11 +676,11 @@ async function loadProofMonth(month,allProofs){
     button.disabled=false;
    }
   });
-  const pending=await supabase.from("payment_submissions").select("id,member_id,submitted_by,amount,payment_date,payment_method,reference_no,created_at,members(full_name,member_no)").eq("status","pending").order("created_at");
+  const pending=await supabase.from("payment_submissions").select("id,member_id,submitted_by,amount,payment_date,payment_method,reference_no,sender_identifier,receipt_no,created_at,members(full_name,member_no)").eq("status","pending").order("created_at");
   const box=document.getElementById("pendingPayments");
   if(pending.error)box.textContent=pending.error.message;
   else if(!pending.data.length)box.innerHTML=empty("কোনো Pending payment নেই।");
-  else box.innerHTML=pending.data.map(p=>'<article class="list-item"><strong>'+esc(p.members?.member_no||"")+' · '+esc(p.members?.full_name||"Member")+'</strong><p>'+money(p.amount)+' · '+esc(p.payment_method||"")+' · '+esc(p.payment_date)+'</p><p>Transaction ID: <strong>'+esc(p.reference_no)+'</strong></p><div class="field"><label>Ledger account</label><select data-payment-account="'+esc(p.id)+'"><option value="cash">Cash</option><option value="bank">Bank</option></select></div><div class="row"><button data-payment-approve="'+esc(p.id)+'">Approve & add to ledger</button><button class="danger" data-payment-reject="'+esc(p.id)+'">Reject</button></div></article>').join("");
+  else box.innerHTML=pending.data.map(p=>'<article class="list-item"><strong>'+esc(p.members?.member_no||"")+' · '+esc(p.members?.full_name||"Member")+'</strong><p>'+money(p.amount)+' · '+esc(p.payment_method||"")+' · '+esc(p.payment_date)+'</p><p>Transaction ID: <strong>'+esc(p.reference_no)+'</strong></p><p>Receipt No.: <strong>'+esc(p.receipt_no||"—")+'</strong></p><p>Sender last 4 digits / phone: <strong>'+esc(p.sender_identifier||"—")+'</strong></p><div class="field"><label>Ledger account</label><select data-payment-account="'+esc(p.id)+'"><option value="cash">Cash</option><option value="bank">Bank</option></select></div><div class="row"><button data-payment-approve="'+esc(p.id)+'">Approve & add to ledger</button><button class="danger" data-payment-reject="'+esc(p.id)+'">Reject</button></div></article>').join("");
   box.querySelectorAll("[data-payment-approve],[data-payment-reject]").forEach(button=>button.addEventListener("click",async()=>{
    const approved=button.hasAttribute("data-payment-approve"),id=approved?button.dataset.paymentApprove:button.dataset.paymentReject,note=prompt("Admin note (optional):")||null,account=document.querySelector('[data-payment-account="'+id+'"]')?.value||"cash";
    const {error}=await supabase.rpc("review_payment_submission",{p_submission_id:id,p_approved:approved,p_admin_note:note,p_account_type:account});
@@ -677,17 +689,34 @@ async function loadProofMonth(month,allProofs){
   return;
  }
  if(access.role!=="member"){setPage(base+empty("এই অ্যাকাউন্টে Payment submission করার অনুমতি নেই।"));return}
- const {data:member,error:memberError}=await supabase.from("members").select("id").eq("auth_user_id",access.session.user.id).maybeSingle();
+ const {data:member,error:memberError}=await supabase.from("members").select("id,full_name,member_no").eq("auth_user_id",access.session.user.id).maybeSingle();
  if(memberError)throw memberError;
  if(!member){setPage(base+empty("এই লগইন অ্যাকাউন্টের সঙ্গে Member record link করা নেই।"));return}
- const history=await supabase.from("payment_submissions").select("id,amount,payment_date,payment_method,reference_no,status,admin_note,created_at").eq("submitted_by",access.session.user.id).order("created_at",{ascending:false}).limit(20);
+ const financial=await supabase.rpc("get_member_shared_financial_data_v2");
+ if(financial.error)throw financial.error;
+ const ownFinancial=(financial.data||[]).find(row=>row.member_id===member.id);
+ const dueAmount=Number(ownFinancial?.total_due||0);
+ const dueConfigured=Boolean(ownFinancial?.due_configured);
+ const history=await supabase.from("payment_submissions").select("id,amount,payment_date,payment_method,reference_no,sender_identifier,receipt_no,status,admin_note,created_at").eq("submitted_by",access.session.user.id).order("created_at",{ascending:false}).limit(20);
  if(history.error)throw history.error;
- setPage(base+'<section class="section"><h2>Payment submission</h2><form id="paymentSubmitForm" class="form-grid"><div class="field"><label>Amount (৳)</label><input name="amount" type="number" min=".01" step=".01" required></div><div class="field"><label>Payment method</label><select name="method" required>'+activeMethods.map(m=>'<option value="'+esc(m.method)+'">'+esc(m.method.toUpperCase())+'</option>').join("")+'</select></div><div class="field"><label>Payment date</label><input name="date" type="date" max="'+today()+'" value="'+today()+'" required></div><div class="field"><label>Transaction ID</label><input name="reference" maxlength="100" required></div><div class="form-actions"><button type="submit">Submit for verification</button></div></form></section><section class="section"><h2>Your payment history</h2><div class="list">'+(history.data.map(p=>'<article class="list-item"><div class="row"><strong>'+money(p.amount)+'</strong><span class="pill">'+esc(p.status)+'</span></div><p>'+esc(p.payment_method||"")+' · '+esc(p.payment_date)+' · '+esc(p.reference_no)+'</p><small>'+esc(p.admin_note||"")+'</small></article>').join("")||empty("কোনো Payment submission নেই।"))+'</div></section>');
+ const dueNote=dueConfigured
+  ? (dueAmount>0
+    ? "বর্তমান বকেয়া "+money(dueAmount)+"। Amount আগে থেকেই পূরণ করা হয়েছে; প্রয়োজনে পরিবর্তন করতে পারবেন।"
+    : "বর্তমানে কোনো বকেয়া নেই। অগ্রিম জমা দিতে চাইলে Amount লিখুন।")
+  : "বর্তমান Due হিসাব পাওয়া যায়নি। Amount নিজে লিখুন।";
+ setPage(base+'<section class="section"><h2>Payment submission</h2><div class="notice">'+esc(dueNote)+'</div><form id="paymentSubmitForm" class="form-grid"><div class="field"><label>Amount (৳)</label><input name="amount" type="number" min=".01" step=".01" value="'+(dueAmount>0?dueAmount.toFixed(2):"")+'" placeholder="টাকার পরিমাণ লিখুন" required><button type="button" class="secondary" data-copy-payment-amount>Amount কপি করুন</button></div><div class="field"><label>Payment method</label><select name="method" required>'+activeMethods.map(m=>'<option value="'+esc(m.method)+'">'+esc(m.method.toUpperCase())+'</option>').join("")+'</select></div><div class="field"><label>Payment date</label><input name="date" type="date" max="'+today()+'" value="'+today()+'" required></div><div class="field"><label>Transaction ID</label><input name="reference" maxlength="100" autocomplete="off" required></div><div class="field"><label>Sender-এর শেষ ৪ ডিজিট অথবা সম্পূর্ণ ফোন নম্বর</label><input name="sender_identifier" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="শেষ ৪ ডিজিট / 01XXXXXXXXX" required><small class="muted">যেকোনো একটি দিলেই হবে।</small></div><div class="form-actions"><button type="submit">Submit for verification</button></div></form></section><section class="section"><h2>Your payment history</h2><div class="list">'+(history.data.map(p=>{const statusLabel=({pending:"যাচাই অপেক্ষমাণ",approved:"অনুমোদিত",rejected:"বাতিল"})[p.status]||p.status;return '<article class="list-item"><div class="row"><strong>'+money(p.amount)+'</strong><span class="pill">'+esc(statusLabel)+'</span></div><p>'+esc(p.payment_method||"")+' · '+esc(p.payment_date)+' · '+esc(p.reference_no)+'</p><p>Receipt No.: <strong>'+esc(p.receipt_no||"—")+'</strong></p><p>Sender: '+esc(p.sender_identifier||"—")+'</p><small>'+esc(p.admin_note||"")+'</small><div class="form-actions"><button type="button" class="secondary" data-print-payment-receipt data-receipt="'+esc(p.receipt_no||"")+'" data-member="'+esc(member.full_name||member.member_no||"Member")+'" data-amount="'+esc(money(p.amount))+'" data-method="'+esc(p.payment_method||"")+'" data-date="'+esc(p.payment_date)+'" data-reference="'+esc(p.reference_no||"")+'" data-sender="'+esc(String(p.sender_identifier||"").length>4?"••••"+String(p.sender_identifier).slice(-4):p.sender_identifier||"—")+'" data-status="'+esc(statusLabel)+'">Receipt / Print</button></div></article>'}).join("")||empty("কোনো Payment submission নেই।"))+'</div></section>');
+ document.querySelectorAll("[data-select-payment-method]").forEach(button=>button.addEventListener("click",()=>{
+  const methodSelect=document.querySelector('#paymentSubmitForm select[name="method"]');
+  if(methodSelect)methodSelect.value=button.dataset.selectPaymentMethod;
+  document.getElementById("paymentSubmitForm")?.scrollIntoView({behavior:"smooth",block:"start"});
+ }));
  document.getElementById("paymentSubmitForm").addEventListener("submit",async e=>{
   e.preventDefault();const fd=new FormData(e.currentTarget),amount=Number(fd.get("amount")),reference=String(fd.get("reference")||"").trim();
-  if(!(amount>0)||!reference){toast("সঠিক Amount ও Transaction ID দিন।");return}
-  const {error}=await supabase.from("payment_submissions").insert({member_id:member.id,submitted_by:access.session.user.id,amount,payment_date:fd.get("date"),payment_method:fd.get("method"),reference_no:reference,status:"pending"});
-  if(error)toast(error.message);else{toast("Payment যাচাইয়ের জন্য জমা হয়েছে।");renderPayment()}
+  const senderIdentifier=String(fd.get("sender_identifier")||"").trim().replace(/[০-৯]/g,digit=>"০১২৩৪৫৬৭৮৯".indexOf(digit)).replace(/[\s-]/g,"");
+  const validSenderIdentifier=/^(?:\d{4}|(?:\+?88)?01[3-9]\d{8})$/.test(senderIdentifier);
+  if(!(amount>0)||!reference||!validSenderIdentifier){toast("সঠিক Amount, Transaction ID এবং Sender-এর শেষ ৪ ডিজিট অথবা সম্পূর্ণ ফোন নম্বর দিন।");return}
+  const {error}=await supabase.from("payment_submissions").insert({member_id:member.id,submitted_by:access.session.user.id,amount,payment_date:fd.get("date"),payment_method:fd.get("method"),reference_no:reference,sender_identifier:senderIdentifier,status:"pending"});
+  if(error){toast(error.code==="23505"?"এই Transaction ID আগে জমা দেওয়া হয়েছে।":error.message,true)}else{toast("Payment যাচাইয়ের জন্য জমা হয়েছে।");renderPayment()}
  });
 }
 async function renderProfile(){
