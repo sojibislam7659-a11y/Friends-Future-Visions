@@ -1592,13 +1592,15 @@ body.dark-theme .member-profile-grid .field textarea{
 }
 
 
-/* Fix: keep the full editable contribution matrix vertically reachable on phones. */
+/* Fix: let the DATA matrix grow with its rows; use the page for normal scrolling. */
 @media(max-width:640px){
   .matrix-wrap{
-    max-height:72vh!important;
-    overflow-x:hidden!important;
-    overflow-y:auto!important;
-    -webkit-overflow-scrolling:touch;
-    touch-action:pan-y;
+    height:auto!important;
+    max-height:none!important;
+    overflow:visible!important;
+    touch-action:auto!important;
+  }
+  .matrix-wrap table{
+    height:auto!important;
   }
 }
