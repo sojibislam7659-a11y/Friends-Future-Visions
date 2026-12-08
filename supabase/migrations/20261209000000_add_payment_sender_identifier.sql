@@ -8,7 +8,7 @@ ALTER TABLE public.payment_submissions
   ADD CONSTRAINT payment_submissions_sender_identifier_format_check
   CHECK (
     sender_identifier IS NULL
-    OR sender_identifier ~ '^(?:[+]?88)?01[3-9][0-9]{8}$'
+    OR sender_identifier ~ '^[0-9]{4}$'
     OR sender_identifier ~ '^(?:[+]?88)?01[3-9][0-9]{8}$'
   );
 
