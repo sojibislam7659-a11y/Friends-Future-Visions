@@ -13,13 +13,11 @@ SECURITY DEFINER
 SET search_path = ''
 AS $function$
 BEGIN
-  IF NEW.receipt_no IS NULL OR btrim(NEW.receipt_no) = '' THEN
-    NEW.receipt_no :=
+  NEW.receipt_no :=
       'FFV-' ||
       to_char(timezone('Asia/Dhaka', now()), 'YYYYMM') ||
       '-' ||
       lpad(nextval('private.payment_receipt_seq'::regclass)::text, 6, '0');
-  END IF;
   RETURN NEW;
 END;
 $function$;
