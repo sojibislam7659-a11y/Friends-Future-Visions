@@ -1590,3 +1590,17 @@ body.dark-theme .member-profile-grid .field textarea{
  #profileSidebar{width:calc(100vw - 14px)!important;max-width:calc(100vw - 14px)!important}
  #profileSidebar .sidebar-footer{gap:6px!important}
 }
+
+
+/* Fix: let the DATA matrix grow with its rows; use the page for normal scrolling. */
+@media(max-width:640px){
+  .matrix-wrap{
+    height:auto!important;
+    max-height:none!important;
+    overflow:visible!important;
+    touch-action:auto!important;
+  }
+  .matrix-wrap table{
+    height:auto!important;
+  }
+}
