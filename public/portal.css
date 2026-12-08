@@ -1590,3 +1590,15 @@ body.dark-theme .member-profile-grid .field textarea{
  #profileSidebar{width:calc(100vw - 14px)!important;max-width:calc(100vw - 14px)!important}
  #profileSidebar .sidebar-footer{gap:6px!important}
 }
+
+
+/* Fix: keep the full editable contribution matrix vertically reachable on phones. */
+@media(max-width:640px){
+  .matrix-wrap{
+    max-height:72vh!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-y;
+  }
+}
