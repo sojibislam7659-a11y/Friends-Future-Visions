@@ -3,6 +3,14 @@ import { BRAND_LOGO_SVG } from "./brand-logo.js";
 import { supabase, supabaseReady } from "./supabase-client.js";
 
 document.getElementById("passwordPageLogo").innerHTML = BRAND_LOGO_SVG;
+let lang="bn";try{lang=localStorage.getItem("ffv-lang")==="en"?"en":"bn"}catch{}
+const languageCopy={
+ bn:{loading:"প্রথম লগইন যাচাই হচ্ছে…",title:"নতুন পাসওয়ার্ড সেট করতে চান?",intro:"আপনার প্রথম লগইনে নিজের পছন্দের পাসওয়ার্ড সেট করতে পারেন। এটি বাধ্যতামূলক নয়—চাইলে এড়িয়ে সরাসরি ড্যাশবোর্ডে যেতে পারবেন।",account:"আপনি এই অ্যাকাউন্টে লগইন করেছেন",email:"ইমেইল যাচাই হচ্ছে…",newPassword:"নতুন পাসওয়ার্ড (কমপক্ষে ১২ অক্ষর)",confirm:"নতুন পাসওয়ার্ড আবার লিখুন",save:"পাসওয়ার্ড পরিবর্তন করুন",skip:"এখন নয় — ড্যাশবোর্ডে যান",note:"এই পেজটি একবারই দেখানো হবে। এড়িয়ে গেলে পরবর্তী লগইনে আর আসবে না।",toggle:"English"},
+ en:{loading:"Verifying first login…",title:"Would you like to set a new password?",intro:"On your first login, you can set a password of your choice. This is optional—you can skip and go directly to the Dashboard.",account:"You are signed in with this account",email:"Checking email…",newPassword:"New password (at least 12 characters)",confirm:"Re-enter new password",save:"Change password",skip:"Not now — Go to Dashboard",note:"This page is shown only once. If you skip it, it will not appear on your next login.",toggle:"বাংলা"}
+};
+function applyPageLanguage(){const c=languageCopy[lang];document.documentElement.lang=lang;for(const [id,key] of [["promptLoading","loading"],["passwordTitle","title"],["passwordIntro","intro"],["accountLabel","account"],["newPasswordLabel","newPassword"],["confirmPasswordLabel","confirm"],["savePasswordButton","save"],["skipPasswordButton","skip"],["passwordNote","note"]]){const node=document.getElementById(id);if(node)node.textContent=c[key]}document.getElementById("languageToggle").textContent=c.toggle}
+document.getElementById("languageToggle").addEventListener("click",()=>{lang=lang==="bn"?"en":"bn";try{localStorage.setItem("ffv-lang",lang)}catch{}applyPageLanguage()});
+applyPageLanguage();
 
 const form = document.getElementById("passwordChangeForm");
 const saveButton = document.getElementById("savePasswordButton");
