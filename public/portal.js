@@ -25,6 +25,7 @@ const today=()=>localDate(new Date());
 let access=null,lang="bn";try{lang=localStorage.getItem("ffv-lang")==="en"?"en":"bn"}catch{}
 document.documentElement.lang=lang;
 const t=(bn,en)=>lang==="bn"?bn:en;
+const normalizeDigits=value=>String(value??"").replace(/[০-৯٠-٩]/g,digit=>{const code=digit.codePointAt(0);return String(code>=0x0660&&code<=0x0669?code-0x0660:code-0x09e6)});
 function localizeToastMessage(message){
  let value=String(message??"");
  const pairs=lang==="bn"?[
@@ -734,7 +735,8 @@ async function loadProofMonth(month,allProofs){
  }));
  document.getElementById("paymentSubmitForm").addEventListener("submit",async e=>{
   e.preventDefault();const fd=new FormData(e.currentTarget),amount=Number(fd.get("amount")),reference=String(fd.get("reference")||"").trim();
-  const senderIdentifier=String(fd.get("sender_identifier")||"").trim().replace(/[০-৯]/g,digit=>"০১২৩৪৫৬৭৮৯".indexOf(digit)).replace(/[\s-]/g,"");
+  const senderIdentifier=normalizeDigits(fd.get("sender_identifier")||"").trim().replace(/[\s-]/g,"");
+  const normalizedReference=normalizeDigits(fd.get("reference")||"").trim();
   const validSenderIdentifier=/^(?:\d{4}|(?:\+?88)?01[3-9]\d{8})$/.test(senderIdentifier);
   if(!(amount>0)||!reference||!validSenderIdentifier){toast("সঠিক Amount, Transaction ID এবং Sender-এর শেষ ৪ ডিজিট অথবা সম্পূর্ণ ফোন নম্বর দিন।");return}
   const {error}=await supabase.from("payment_submissions").insert({member_id:member.id,submitted_by:access.session.user.id,amount,payment_date:fd.get("date"),payment_method:fd.get("method"),reference_no:normalizedReference,sender_identifier:senderIdentifier,status:"pending"});
