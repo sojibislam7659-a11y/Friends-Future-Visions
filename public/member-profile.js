@@ -3,6 +3,7 @@ import { supabase } from "./supabase-client.js";
 import { requireRole } from "./auth-guard.js";
 import { BRAND_LOGO_SVG } from "./brand-logo.js";
 import { installPwa } from "./pwa.js";
+import { optimizeImageFile } from "./image-optimizer.js";
 
 const root=document.getElementById("app");
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -11,31 +12,7 @@ const card=(label,value)=>'<article class="card"><div class="label">'+esc(label)
 const empty=m=>'<div class="empty">'+esc(m)+'</div>';
 const dateText=v=>v?new Date(v+"T00:00:00").toLocaleDateString("en-GB"):"—";
 
-async function compressMemberImage(file,maxBytes){
- if(!file||!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("শুধু JPG, PNG অথবা WebP ছবি আপলোড করা যাবে।");
- if(file.size>20*1024*1024)throw new Error("মূল ছবির সাইজ ২০ MB-এর বেশি।");
- if(typeof createImageBitmap!=="function")return file;
- const bitmap=await createImageBitmap(file);
- const maxEdge=maxBytes<=5*1024*1024?720:1400;
- const targetBytes=maxBytes<=5*1024*1024?400*1024:1500*1024;
- const scale=Math.min(1,maxEdge/Math.max(bitmap.width,bitmap.height));
- const canvas=document.createElement("canvas");
- canvas.width=Math.max(1,Math.round(bitmap.width*scale));
- canvas.height=Math.max(1,Math.round(bitmap.height*scale));
- const ctx=canvas.getContext("2d");
- if(!ctx)throw new Error("ছবি প্রস্তুত করা যায়নি।");
- ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
- bitmap.close?.();
- let blob=null;
- for(const quality of [0.92,0.88,0.84,0.80,0.76,0.72]){
-  blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));
-  if(blob&&blob.size<=targetBytes)break;
- }
- if(!blob||blob.size>maxBytes)throw new Error("Compress করার পরও ছবির সাইজ Storage সীমার মধ্যে আনা যায়নি।");
- const outputType=blob.type||"image/webp";
- const extension=outputType==="image/png"?"png":outputType==="image/jpeg"?"jpg":"webp";
- return new File([blob],"member-photo."+extension,{type:outputType,lastModified:Date.now()});
-}
+
 
 async function main(){
  const access=await requireRole(["super_admin","member"]);
@@ -237,9 +214,7 @@ async function main(){
    const uploaded=[];
    const uploadPhoto=async(file,bucket,field,prefix)=>{
     if(!file)return;
-    const maxBytes=bucket==="member-profile-photos"?5*1024*1024:10*1024*1024;
-    const prepared=await compressMemberImage(file,maxBytes);
-    if(prepared.size>maxBytes)throw new Error("Compress করার পরও ছবির সাইজ Storage সীমার বেশি।");
+    const prepared=await optimizeImageFile(file,"photo");
     const ownerFolder=m.auth_user_id||access.session.user.id;
     const extension=prepared.type==="image/png"?"png":prepared.type==="image/jpeg"?"jpg":"webp";
     const path=ownerFolder+"/"+m.id+"/"+prefix+"-"+crypto.randomUUID()+"."+extension;
@@ -253,10 +228,11 @@ async function main(){
     const allowed=["application/pdf","image/jpeg","image/png","image/webp"];
     if(!allowed.includes(file.type))throw new Error("পরিচয়পত্র PDF, JPG, PNG অথবা WebP হতে হবে।");
     if(file.size>10*1024*1024)throw new Error("পরিচয়পত্রের ফাইল ১০ MB-এর বেশি।");
+    const prepared=file.type.startsWith("image/")?await optimizeImageFile(file,"document"):file;
     const ownerFolder=m.auth_user_id||access.session.user.id;
-    const extension=file.type==="application/pdf"?"pdf":file.type==="image/png"?"png":file.type==="image/jpeg"?"jpg":"webp";
+    const extension=prepared.type==="application/pdf"?"pdf":prepared.type==="image/png"?"png":prepared.type==="image/jpeg"?"jpg":"webp";
     const path=ownerFolder+"/"+m.id+"/"+prefix+"-"+crypto.randomUUID()+"."+extension;
-    const {error:uploadError}=await supabase.storage.from("member-private-documents").upload(path,file,{contentType:file.type,upsert:false});
+    const {error:uploadError}=await supabase.storage.from("member-private-documents").upload(path,prepared,{contentType:prepared.type,upsert:false});
     if(uploadError)throw uploadError;
     uploaded.push({bucket:"member-private-documents",path,oldPath:m[field]||null});
     changes[field]=path;
