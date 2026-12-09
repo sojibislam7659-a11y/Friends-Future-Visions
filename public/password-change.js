@@ -1,3 +1,4 @@
+import "./password-visibility.js";
 import { BRAND_LOGO_SVG } from "./brand-logo.js";
 import { supabase, supabaseReady } from "./supabase-client.js";
 
