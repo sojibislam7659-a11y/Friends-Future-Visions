@@ -23,8 +23,29 @@ function contributionLedgerTotal(rows, activeMemberIds){
 const localDate=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today=()=>localDate(new Date());
 let access=null,lang="bn";try{lang=localStorage.getItem("ffv-lang")==="en"?"en":"bn"}catch{}
+document.documentElement.lang=lang;
 const t=(bn,en)=>lang==="bn"?bn:en;
-function toast(message){let n=document.createElement("div");n.className="toast";n.textContent=message;document.body.append(n);setTimeout(()=>n.remove(),4200)}
+const normalizeDigits=value=>String(value??"").replace(/[০-৯٠-٩]/g,digit=>{const code=digit.codePointAt(0);return String(code>=0x0660&&code<=0x0669?code-0x0660:code-0x09e6)});
+function localizeToastMessage(message){
+ let value=String(message??"");
+ const pairs=lang==="bn"?[
+  [/Transaction ID/gi,"লেনদেন নম্বর"],[/Super Admin/gi,"সুপার অ্যাডমিন"],[/Current Password/gi,"বর্তমান পাসওয়ার্ড"],[/New Password/gi,"নতুন পাসওয়ার্ড"],[/Confirm Password/gi,"পাসওয়ার্ড নিশ্চিত করুন"],[/Payment/gi,"পেমেন্ট"],[/Amount/gi,"পরিমাণ"],[/Password/gi,"পাসওয়ার্ড"],[/Profile/gi,"প্রোফাইল"],[/Upload/gi,"আপলোড"],[/Receipt/gi,"রসিদ"],[/Print/gi,"প্রিন্ট"],[/Member/gi,"সদস্য"],[/Account/gi,"অ্যাকাউন্ট"],[/Login/gi,"লগইন"],[/Email/gi,"ইমেইল"],[/Approval/gi,"অনুমোদন"],[/Dashboard/gi,"ড্যাশবোর্ড"],[/Save/gi,"সংরক্ষণ"],[/saved/gi,"সংরক্ষিত"],[/error/gi,"ত্রুটি"],[/failed/gi,"ব্যর্থ"],[/Pending/gi,"অপেক্ষমাণ"],[/approved/gi,"অনুমোদিত"],[/rejected/gi,"প্রত্যাখ্যাত"],[/Date/gi,"তারিখ"],[/File/gi,"ফাইল"],[/Scanner/gi,"স্ক্যানার"],[/Copy/gi,"কপি"]
+ ]:[
+  [/লেনদেন নম্বর/g,"Transaction ID"],[/সুপার অ্যাডমিন/g,"Super Admin"],[/বর্তমান পাসওয়ার্ড/g,"Current Password"],[/নতুন পাসওয়ার্ড/g,"New Password"],[/পাসওয়ার্ড নিশ্চিত করুন/g,"Confirm Password"],[/পেমেন্ট/g,"Payment"],[/পরিমাণ/g,"Amount"],[/পাসওয়ার্ড/g,"Password"],[/প্রোফাইল/g,"Profile"],[/আপলোড/g,"Upload"],[/রসিদ/g,"Receipt"],[/প্রিন্ট/g,"Print"],[/সদস্য/g,"Member"],[/অ্যাকাউন্ট/g,"Account"],[/লগইন/g,"Login"],[/ইমেইল/g,"Email"],[/অনুমোদন/g,"Approval"],[/ড্যাশবোর্ড/g,"Dashboard"],[/সংরক্ষণ/g,"Save"],[/সংরক্ষিত/g,"Saved"],[/ত্রুটি/g,"Error"],[/ব্যর্থ/g,"Failed"],[/অপেক্ষমাণ/g,"Pending"],[/অনুমোদিত/g,"Approved"],[/বাতিল/g,"Cancel"],[/প্রত্যাখ্যাত/g,"Rejected"],[/তারিখ/g,"Date"],[/ফাইল/g,"File"],[/স্ক্যানার/g,"Scanner"],[/কপি/g,"Copy"]
+ ];
+ for(const [pattern,replacement] of pairs)value=value.replace(pattern,replacement);
+ return value;
+}
+let toastTimer=null;
+function toast(message,isError=false){
+ let n=document.getElementById("globalToast");
+ if(!n){n=document.createElement("div");n.id="globalToast";n.className="toast";n.setAttribute("role","alert");n.setAttribute("aria-live","assertive");document.body.append(n)}
+ n.className="toast"+(isError?" toast-error":"");
+ n.textContent=localizeToastMessage(message);
+ n.hidden=false;
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>{n.hidden=true},4800);
+}
 document.addEventListener("click",async event=>{
  const numberButton=event.target.closest("[data-copy-payment-number]");
  const amountButton=event.target.closest("[data-copy-payment-amount]");
@@ -46,8 +67,8 @@ document.addEventListener("click",event=>{
 async function optimizeImageFile(file,purpose="photo"){
  if(!file?.type?.startsWith("image/"))return file;
  if(file.size>20*1024*1024)throw new Error("Original image exceeds the 20MB upload-processing limit.");
- const maxEdge=purpose==="document"?2600:purpose==="qr"?1800:1400;
- const targetBytes=purpose==="document"?1500*1024:purpose==="qr"?1500*1024:650*1024;
+ const maxEdge=purpose==="document"?2600:purpose==="qr"?1800:512;
+ const targetBytes=purpose==="document"?1500*1024:purpose==="qr"?1500*1024:100*1024;
  let source=null,cleanup=()=>{};
  try{
   if(typeof createImageBitmap==="function"){
@@ -70,12 +91,15 @@ async function optimizeImageFile(file,purpose="photo"){
   let blob;
   if(purpose==="qr")blob=await encode();
   else{
-   for(const quality of [.92,.88,.84,.80,.76,.72]){
+   for(const quality of (purpose==="photo"?[.92,.88,.84,.80,.76,.72,.68,.64,.60,.56,.52,.48]:[.92,.88,.84,.80,.76,.72])){
     const candidate=await encode(quality);blob=candidate;
     if(candidate.size<=targetBytes)break;
    }
   }
-  if(!blob||blob.size>=file.size)return file;
+  if(!blob)return file;
+  if(purpose==="photo"&&blob.size>targetBytes)throw new Error("Profile photo could not be compressed below 100 KB. Please choose a clearer, smaller image.");
+  if(purpose==="photo"&&scale===1&&blob.size>=file.size)return file;
+  if(purpose!=="photo"&&blob.size>=file.size)return file;
   const extension=blob.type==="image/png"?"png":"webp";
   const base=file.name.replace(/\.[^.]+$/,"")||"upload";
   return new File([blob],base+"-optimized."+extension,{type:blob.type,lastModified:file.lastModified});
@@ -98,7 +122,29 @@ async function refreshUnreadCount(){
   badges.forEach(badge=>badge.hidden=true);
  }
 }
-function setPage(html){document.getElementById("pageContent").innerHTML=html}
+const uiTranslations={
+ bn:[
+  [/Payment History/gi,"পেমেন্টের ইতিহাস"],[/Payment Proof/gi,"পেমেন্টের প্রমাণ"],[/Transaction ID/gi,"লেনদেন নম্বর"],[/Member Info/gi,"সদস্য তথ্য"],[/Personal Due/gi,"ব্যক্তিগত বকেয়া"],[/Super Admin/gi,"সুপার অ্যাডমিন"],[/MY STATEMENT/gi,"আমার বিবরণী"],[/MY PROFILE/gi,"আমার প্রোফাইল"],[/Upload Status/gi,"আপলোডের অবস্থা"],[/Current Password/gi,"বর্তমান পাসওয়ার্ড"],[/New Password/gi,"নতুন পাসওয়ার্ড"],[/Confirm Password/gi,"পাসওয়ার্ড নিশ্চিত করুন"],[/Payment/gi,"পেমেন্ট"],[/Amount/gi,"পরিমাণ"],[/Receipt/gi,"রসিদ"],[/Profile/gi,"প্রোফাইল"],[/Upload/gi,"আপলোড"],[/Document/gi,"নথি"],[/Photo/gi,"ছবি"],[/Nominee/gi,"নমিনি"],[/Identity/gi,"পরিচয়"],[/Status/gi,"অবস্থা"],[/Pending/gi,"অপেক্ষমাণ"],[/Approved/gi,"অনুমোদিত"],[/Rejected/gi,"প্রত্যাখ্যাত"],[/Save/gi,"সংরক্ষণ"],[/Edit/gi,"সম্পাদনা"],[/Delete/gi,"মুছুন"],[/Cancel/gi,"বাতিল"],[/Search/gi,"খুঁজুন"],[/Filter/gi,"ফিল্টার"],[/Month/gi,"মাস"],[/Year/gi,"বছর"],[/Rate/gi,"হার"],[/Total/gi,"মোট"],[/Balance/gi,"ব্যালেন্স"],[/Cash/gi,"নগদ"],[/Bank/gi,"ব্যাংক"],[/Investment/gi,"বিনিয়োগ"],[/Expense/gi,"ব্যয়"],[/Notification/gi,"নোটিফিকেশন"],[/Settings/gi,"সেটিংস"],[/Transaction/gi,"লেনদেন"],[/Ledger/gi,"খতিয়ান"],[/Report/gi,"প্রতিবেদন"],[/Export/gi,"এক্সপোর্ট"],[/Import/gi,"ইমপোর্ট"],[/Print/gi,"প্রিন্ট"],[/Details/gi,"বিস্তারিত"],[/Change/gi,"পরিবর্তন"],[/Submit/gi,"জমা দিন"],[/Request/gi,"অনুরোধ"],[/Review/gi,"পর্যালোচনা"],[/Current/gi,"বর্তমান"],[/New/gi,"নতুন"],[/Confirm/gi,"নিশ্চিত করুন"],[/Choose/gi,"নির্বাচন করুন"],[/File/gi,"ফাইল"],[/Image/gi,"ছবি"],[/Name/gi,"নাম"],[/Email/gi,"ইমেইল"],[/Password/gi,"পাসওয়ার্ড"],[/Login/gi,"লগইন"],[/Dashboard/gi,"ড্যাশবোর্ড"],[/History/gi,"ইতিহাস"],[/Download/gi,"ডাউনলোড"],[/Back/gi,"ফিরে যান"],[/Close/gi,"বন্ধ করুন"],[/Open/gi,"খুলুন"],[/Select/gi,"নির্বাচন করুন"]
+ ],
+ en:[
+  [/পেমেন্টের ইতিহাস/g,"Payment History"],[/পেমেন্টের প্রমাণ/g,"Payment Proof"],[/লেনদেন নম্বর/g,"Transaction ID"],[/সদস্য তথ্য/g,"Member Info"],[/ব্যক্তিগত বকেয়া/g,"Personal Due"],[/সুপার অ্যাডমিন/g,"Super Admin"],[/আমার বিবরণী/g,"MY STATEMENT"],[/আমার প্রোফাইল/g,"MY PROFILE"],[/আপলোডের অবস্থা/g,"Upload Status"],[/বর্তমান পাসওয়ার্ড/g,"Current Password"],[/নতুন পাসওয়ার্ড/g,"New Password"],[/পাসওয়ার্ড নিশ্চিত করুন/g,"Confirm Password"],[/পেমেন্ট/g,"Payment"],[/পরিমাণ/g,"Amount"],[/রসিদ/g,"Receipt"],[/প্রোফাইল/g,"Profile"],[/আপলোড/g,"Upload"],[/নথি/g,"Document"],[/ছবি/g,"Photo"],[/নমিনি/g,"Nominee"],[/পরিচয়/g,"Identity"],[/অবস্থা/g,"Status"],[/অপেক্ষমাণ/g,"Pending"],[/অনুমোদিত/g,"Approved"],[/প্রত্যাখ্যাত/g,"Rejected"],[/বাতিল/g,"Cancel"],[/সংরক্ষণ/g,"Save"],[/সম্পাদনা/g,"Edit"],[/মুছুন/g,"Delete"],[/খুঁজুন/g,"Search"],[/ফিল্টার/g,"Filter"],[/মাস/g,"Month"],[/বছর/g,"Year"],[/হার/g,"Rate"],[/মোট/g,"Total"],[/ব্যালেন্স/g,"Balance"],[/নগদ/g,"Cash"],[/ব্যাংক/g,"Bank"],[/বিনিয়োগ/g,"Investment"],[/ব্যয়/g,"Expense"],[/নোটিফিকেশন/g,"Notification"],[/সেটিংস/g,"Settings"],[/লেনদেন/g,"Transaction"],[/খতিয়ান/g,"Ledger"],[/প্রতিবেদন/g,"Report"],[/এক্সপোর্ট/g,"Export"],[/ইমপোর্ট/g,"Import"],[/প্রিন্ট/g,"Print"],[/বিস্তারিত/g,"Details"],[/পরিবর্তন/g,"Change"],[/জমা দিন/g,"Submit"],[/অনুরোধ/g,"Request"],[/পর্যালোচনা/g,"Review"],[/বর্তমান/g,"Current"],[/নতুন/g,"New"],[/নিশ্চিত করুন/g,"Confirm"],[/নির্বাচন করুন/g,"Select"],[/ফাইল/g,"File"],[/নাম/g,"Name"],[/ইমেইল/g,"Email"],[/পাসওয়ার্ড/g,"Password"],[/লগইন/g,"Login"],[/ড্যাশবোর্ড/g,"Dashboard"],[/ইতিহাস/g,"History"],[/ডাউনলোড/g,"Download"],[/ফিরে যান/g,"Back"],[/বন্ধ করুন/g,"Close"],[/খুলুন/g,"Open"]
+ ]
+};
+function localizePageUI(){
+ const root=document.getElementById("pageContent");if(!root)return;
+ const pairs=uiTranslations[lang]||[];
+ root.querySelectorAll("h1,h2,h3,label,button,a,summary,legend,figcaption,small,th,option,p,.lead,.muted,.empty,.notice,.success,.error,.pill").forEach(element=>{
+  if(element.closest("[data-no-translate],.list-item,.notification-list,.person,.member-profile-summary,.member-profile-field"))return;
+  const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT),nodes=[];
+  while(walker.nextNode())nodes.push(walker.currentNode);
+  for(const node of nodes){let value=node.nodeValue;for(const [pattern,translation] of pairs)value=value.replace(pattern,translation);if(value!==node.nodeValue)node.nodeValue=value}
+ });
+ root.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(input=>{
+  let value=input.placeholder;for(const [pattern,translation] of pairs)value=value.replace(pattern,translation);input.placeholder=value;
+ });
+}
+let pageUiObserver=null;
+function setPage(html){const target=document.getElementById("pageContent");target.innerHTML=html;localizePageUI()}
 function card(label,value,sub=""){return '<article class="card"><div class="label">'+esc(label)+'</div><div class="value">'+esc(value)+'</div><small>'+esc(sub)+'</small></article>'}
 function empty(msg){return '<div class="empty">'+esc(msg)+'</div>'}
 function icon(name){
@@ -115,14 +161,19 @@ function applyTheme(theme){
 }
 function shell(){
  const isSuper=access.role==="super_admin",isPublic=access.role==="public";
- const roleLabel=isSuper?"Super Admin":"Member";
- const nav=navItem("dashboard.html",t("হোম","Home"),"home")+navItem("rules.html","RULES","rules")+navItem("member-info.html","MEMBER INFO","members")+navItem("data.html","DATA","data")+(isPublic?"":navItem("personal-due.html","PERSONAL DUE","due")+navItem("proof.html","PROOF","proof")+navItem("payment.html","PAYMENT","payment")+(isSuper?navItem("admin.html","SUPER ADMIN","admin"):"")+(access.role==="member"?navItem("statement.html","MY STATEMENT","data")+navItem("member.html","MY PROFILE","profile"):""));
- const sidebarNav=isPublic?navItem("login.html","LOGIN","profile"):navItem("personal-due.html","PERSONAL DUE","due")+navItem("proof.html","PROOF","proof")+navItem("payment.html","PAYMENT","payment")+(isSuper?navItem("admin.html","SUPER ADMIN","admin"):"")+(access.role==="member"?navItem("statement.html","MY STATEMENT","data")+navItem("member.html","MY PROFILE","profile"):(isSuper?navItem("statement.html","MY STATEMENT","data"):""));
+ const roleLabel=isSuper?t("সুপার অ্যাডমিন","Super Admin"):t("সদস্য","Member");
+ const nav=navItem("dashboard.html",t("হোম","Home"),"home")+navItem("rules.html",t("নিয়মাবলি","RULES"),"rules")+navItem("member-info.html",t("সদস্য তথ্য","MEMBER INFO"),"members")+navItem("data.html",t("তথ্য","DATA"),"data")+(isPublic?"":navItem("personal-due.html",t("ব্যক্তিগত বকেয়া","PERSONAL DUE"),"due")+navItem("proof.html",t("জমার প্রমাণ","PROOF"),"proof")+navItem("payment.html",t("পেমেন্ট","PAYMENT"),"payment")+(isSuper?navItem("admin.html",t("সুপার অ্যাডমিন","SUPER ADMIN"),"admin"):"")+(access.role==="member"?navItem("statement.html",t("আমার বিবরণী","MY STATEMENT"),"data")+navItem("member.html",t("আমার প্রোফাইল","MY PROFILE"),"profile"):""));
+ const sidebarNav=isPublic?navItem("login.html",t("লগইন","LOGIN"),"profile"):navItem("personal-due.html",t("ব্যক্তিগত বকেয়া","PERSONAL DUE"),"due")+navItem("proof.html",t("জমার প্রমাণ","PROOF"),"proof")+navItem("payment.html",t("পেমেন্ট","PAYMENT"),"payment")+(isSuper?navItem("admin.html",t("সুপার অ্যাডমিন","SUPER ADMIN"),"admin"):"")+(access.role==="member"?navItem("statement.html",t("আমার বিবরণী","MY STATEMENT"),"data")+navItem("member.html",t("আমার প্রোফাইল","MY PROFILE"),"profile"):(isSuper?navItem("statement.html",t("আমার বিবরণী","MY STATEMENT"),"data"):""));
  const exportMenu="";
- const sidebarTools=(isSuper?'<details class="export-menu sidebar-export-menu"><summary>EXPORT DATA</summary><div class="export-menu-panel"><button type="button" data-export-action="full-xlsx">সম্পূর্ণ Website · Excel</button><button type="button" data-export-action="full-docx">সম্পূর্ণ Website · Word</button></div></details>':"")+(access.role==="member"?'<a class="secondary sidebar-statement-button" href="statement.html">MY STATEMENT PDF</a>':"")+'<button class="secondary sidebar-install-button" id="sidebarInstallAppBtn" type="button">Install App</button>';
+ const sidebarTools=(isSuper?'<details class="export-menu sidebar-export-menu"><summary>'+t("ডাটা এক্সপোর্ট","EXPORT DATA")+'</summary><div class="export-menu-panel"><button type="button" data-export-action="full-xlsx">'+t("সম্পূর্ণ ওয়েবসাইট · Excel","Full website · Excel")+'</button><button type="button" data-export-action="full-docx">'+t("সম্পূর্ণ ওয়েবসাইট · Word","Full website · Word")+'</button></div></details>':"")+(access.role==="member"?'<a class="secondary sidebar-statement-button" href="statement.html">'+t("আমার বিবরণী PDF","MY STATEMENT PDF")+'</a>':"")+'<button class="secondary sidebar-install-button" id="sidebarInstallAppBtn" type="button">'+t("অ্যাপ ইনস্টল","Install App")+'</button>';
  const initialName=access.profile?.full_name||access.session.user.email?.split("@")[0]||roleLabel;
- const mobileBottomNav=!isPublic?'<nav class="mobile-bottom-nav" aria-label="Quick navigation">'+mobileNavItem("dashboard.html",t("হোম","Home"),"home")+mobileNavItem("member-info.html",t("সদস্য","Members"),"members")+mobileNavItem("rules.html",t("নিয়ম","Rules"),"rules")+mobileNavItem("data.html",t("ডাটা","Data"),"data")+'<button type="button" id="mobileMenuBtn" aria-label="Open menu">'+icon("menu")+'<span>'+t("আরও","More")+'</span></button></nav>':'<nav class="mobile-bottom-nav public-mobile-nav" aria-label="Quick navigation">'+mobileNavItem("dashboard.html",t("হোম","Home"),"home")+mobileNavItem("member-info.html",t("সদস্য","Members"),"members")+mobileNavItem("rules.html",t("নিয়ম","Rules"),"rules")+mobileNavItem("data.html",t("ডাটা","Data"),"data")+'<a href="login.html" aria-label="Login">'+icon("profile")+'<span>'+t("লগইন","Login")+'</span></a></nav>'
- root.innerHTML='<div class="shell"><header class="topbar"><button class="icon-button menu-button" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="sidebarPanel">'+icon("menu")+'</button><div class="brand topbar-brand">'+BRAND_LOGO_SVG+'<div class="topbar-identity"><strong id="headerUserName">'+esc(String(initialName).toLocaleUpperCase("en-US"))+'</strong><small>Friends Future Vision Forever</small></div></div><div class="actions">'+exportMenu+''+(isPublic?'<a class="button" href="login.html">LOGIN</a>':'<span class="role topbar-role">'+roleLabel+'</span><button class="icon-button notification-trigger" id="notificationBtn" aria-label="Notifications" title="Notifications">'+icon("bell")+'<span class="unread-count" id="unreadCount" hidden></span></button>')+'</div></header><div class="site-ticker global-site-ticker" id="globalNoticeTicker" role="region" aria-label="Latest notice" hidden><strong class="site-ticker-label">নোটিশ</strong><div class="site-ticker-window"><span id="globalNoticeTickerText"></span></div></div><nav class="nav primary-nav" id="primaryNav" aria-label="Main navigation">'+nav+'</nav><div class="drawer-backdrop" id="drawerBackdrop" hidden></div><aside class="sidebar-panel" id="sidebarPanel" aria-label="Main navigation" hidden><div class="sidebar-head"><a class="sidebar-brand" href="dashboard.html">'+BRAND_LOGO_SVG.replaceAll("ffvTopArcGrad","ffvTopArcGradSidebar")+'<strong>'+esc(String(initialName).toLocaleUpperCase("en-US"))+'</strong></a><button class="icon-button drawer-close" id="closeSidebar" aria-label="Close menu">×</button></div><nav class="nav sidebar-nav" id="mainNav">'+sidebarNav+'</nav><div class="sidebar-footer">'+(isPublic?'<a class="button" href="login.html">LOGIN</a>':'<div class="sidebar-account"><span class="account-role">'+roleLabel+'</span><span class="account-email">'+esc(access.session.user.email||"")+'</span></div><button class="secondary" id="sidebarThemeToggle" type="button">Dark / Light</button><button class="secondary" id="sidebarLanguageToggle" type="button">'+(lang==="bn"?"English":"বাংলা")+'</button>'+sidebarTools+'<button class="secondary" id="logoutBtn">লগআউট</button>')+'</div></aside><aside class="notification-panel" id="notificationPanel" aria-label="Notifications" hidden><div class="notification-head"><strong>'+t("নোটিফিকেশন","Notifications")+'</strong><button class="icon-button" id="closeNotifications" aria-label="Close notifications">×</button></div><div class="notification-list" id="notificationList">'+empty(t("লোড হচ্ছে…","Loading…"))+'</div></aside><main class="page" id="pageContent"><div class="empty">তথ্য লোড হচ্ছে…</div></main><footer class="footer">Friends Future Vision Forever · Secure member portal</footer>'+mobileBottomNav+'</div>';
+ const mobileBottomNav=!isPublic?'<nav class="mobile-bottom-nav" aria-label="'+t("দ্রুত নেভিগেশন","Quick navigation")+'">'+mobileNavItem("dashboard.html",t("হোম","Home"),"home")+mobileNavItem("member-info.html",t("সদস্য","Members"),"members")+mobileNavItem("rules.html",t("নিয়ম","Rules"),"rules")+mobileNavItem("data.html",t("ডাটা","Data"),"data")+'<button type="button" id="mobileMenuBtn" aria-label="Open menu">'+icon("menu")+'<span>'+t("আরও","More")+'</span></button></nav>':'<nav class="mobile-bottom-nav public-mobile-nav" aria-label="'+t("দ্রুত নেভিগেশন","Quick navigation")+'">'+mobileNavItem("dashboard.html",t("হোম","Home"),"home")+mobileNavItem("member-info.html",t("সদস্য","Members"),"members")+mobileNavItem("rules.html",t("নিয়ম","Rules"),"rules")+mobileNavItem("data.html",t("ডাটা","Data"),"data")+'<a href="login.html" aria-label="Login">'+icon("profile")+'<span>'+t("লগইন","Login")+'</span></a></nav>'
+ root.innerHTML='<div class="shell"><header class="topbar"><button class="icon-button menu-button" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="sidebarPanel">'+icon("menu")+'</button><div class="brand topbar-brand">'+BRAND_LOGO_SVG+'<div class="topbar-identity"><strong id="headerUserName">'+esc(String(initialName).toLocaleUpperCase("en-US"))+'</strong><small>Friends Future Vision Forever</small></div></div><div class="actions">'+exportMenu+''+(isPublic?'<a class="button" href="login.html">'+t("লগইন","LOGIN")+'</a>':'<span class="role topbar-role">'+roleLabel+'</span><button class="icon-button notification-trigger" id="notificationBtn" aria-label="Notifications" title="Notifications">'+icon("bell")+'<span class="unread-count" id="unreadCount" hidden></span></button>')+'</div></header><div class="site-ticker global-site-ticker" id="globalNoticeTicker" role="region" aria-label="Latest notice" hidden><strong class="site-ticker-label">'+t("নোটিশ","Notice")+'</strong><div class="site-ticker-window"><span id="globalNoticeTickerText"></span></div></div><nav class="nav primary-nav" id="primaryNav" aria-label="'+t("প্রধান নেভিগেশন","Main navigation")+'">'+nav+'</nav><div class="drawer-backdrop" id="drawerBackdrop" hidden></div><aside class="sidebar-panel" id="sidebarPanel" aria-label="'+t("প্রধান নেভিগেশন","Main navigation")+'" hidden><div class="sidebar-head"><a class="sidebar-brand" href="dashboard.html">'+BRAND_LOGO_SVG.replaceAll("ffvTopArcGrad","ffvTopArcGradSidebar")+'<strong>'+esc(String(initialName).toLocaleUpperCase("en-US"))+'</strong></a><button class="icon-button drawer-close" id="closeSidebar" aria-label="Close menu">×</button></div><nav class="nav sidebar-nav" id="mainNav">'+sidebarNav+'</nav><div class="sidebar-footer">'+(isPublic?'<a class="button" href="login.html">'+t("লগইন","LOGIN")+'</a>':'<div class="sidebar-account"><span class="account-role">'+roleLabel+'</span><span class="account-email">'+esc(access.session.user.email||"")+'</span></div><button class="secondary" id="sidebarThemeToggle" type="button">'+t("ডার্ক / লাইট","Dark / Light")+'</button><button class="secondary" id="sidebarLanguageToggle" type="button">'+(lang==="bn"?"English":"বাংলা")+'</button>'+sidebarTools+'<button class="secondary" id="logoutBtn">'+t("লগআউট","Log out")+'</button>')+'</div></aside><aside class="notification-panel" id="notificationPanel" aria-label="Notifications" hidden><div class="notification-head"><strong>'+t("নোটিফিকেশন","Notifications")+'</strong><button class="icon-button" id="closeNotifications" aria-label="Close notifications">×</button></div><div class="notification-list" id="notificationList">'+empty(t("লোড হচ্ছে…","Loading…"))+'</div></aside><main class="page" id="pageContent"><div class="empty">তথ্য লোড হচ্ছে…</div></main><footer class="footer">Friends Future Vision Forever · '+t("নিরাপদ সদস্য পোর্টাল","Secure member portal")+'</footer>'+mobileBottomNav+'</div>';
+
+ pageUiObserver?.disconnect();
+ pageUiObserver=new MutationObserver(()=>localizePageUI());
+ pageUiObserver.observe(document.getElementById("pageContent"),{childList:true,subtree:true});
+ localizePageUI();
  let savedTheme="light";try{savedTheme=localStorage.getItem("ffv-theme")==="dark"?"dark":"light"}catch{}
  applyTheme(savedTheme);
  document.getElementById("themeToggle")?.addEventListener("click",()=>{const next=document.body.classList.contains("dark-theme")?"light":"dark";try{localStorage.setItem("ffv-theme",next)}catch{}applyTheme(next)});
@@ -712,10 +763,11 @@ async function loadProofMonth(month,allProofs){
  }));
  document.getElementById("paymentSubmitForm").addEventListener("submit",async e=>{
   e.preventDefault();const fd=new FormData(e.currentTarget),amount=Number(fd.get("amount")),reference=String(fd.get("reference")||"").trim();
-  const senderIdentifier=String(fd.get("sender_identifier")||"").trim().replace(/[০-৯]/g,digit=>"০১২৩৪৫৬৭৮৯".indexOf(digit)).replace(/[\s-]/g,"");
+  const senderIdentifier=normalizeDigits(fd.get("sender_identifier")||"").trim().replace(/[\s-]/g,"");
+  const normalizedReference=normalizeDigits(fd.get("reference")||"").trim();
   const validSenderIdentifier=/^(?:\d{4}|(?:\+?88)?01[3-9]\d{8})$/.test(senderIdentifier);
   if(!(amount>0)||!reference||!validSenderIdentifier){toast("সঠিক Amount, Transaction ID এবং Sender-এর শেষ ৪ ডিজিট অথবা সম্পূর্ণ ফোন নম্বর দিন।");return}
-  const {error}=await supabase.from("payment_submissions").insert({member_id:member.id,submitted_by:access.session.user.id,amount,payment_date:fd.get("date"),payment_method:fd.get("method"),reference_no:reference,sender_identifier:senderIdentifier,status:"pending"});
+  const {error}=await supabase.from("payment_submissions").insert({member_id:member.id,submitted_by:access.session.user.id,amount,payment_date:fd.get("date"),payment_method:fd.get("method"),reference_no:normalizedReference,sender_identifier:senderIdentifier,status:"pending"});
   if(error){toast(error.code==="23505"?"এই Transaction ID আগে জমা দেওয়া হয়েছে।":error.message,true)}else{toast("Payment যাচাইয়ের জন্য জমা হয়েছে।");renderPayment()}
  });
 }
@@ -789,7 +841,7 @@ async function renderProfile(){
   try{
    let photoPath=null;
    if(photo?.size){
-    const uploadPhoto=await optimizeImageFile(photo,"photo").catch(()=>photo);
+    const uploadPhoto=await optimizeImageFile(photo,"photo");
     const ext=uploadPhoto.type==="image/png"?"png":uploadPhoto.type==="image/webp"?"webp":"jpg";
     photoPath=access.session.user.id+"/"+crypto.randomUUID()+"."+ext;
     const {error:upErr}=await supabase.storage.from("member-profile-photos").upload(photoPath,uploadPhoto,{upsert:false,contentType:uploadPhoto.type});
@@ -803,7 +855,7 @@ async function renderProfile(){
    let uploaded=0;
    for(const [docType,file,identityType] of uploads){
     if(!file?.size)continue;
-    const uploadFile=file.type.startsWith("image/")?await optimizeImageFile(file,docType==="nominee_photo"?"photo":"document").catch(()=>file):file;
+    const uploadFile=file.type.startsWith("image/")?(docType==="nominee_photo"?await optimizeImageFile(file,"photo"):await optimizeImageFile(file,"document").catch(()=>file)):file;
     const ext=uploadFile.type==="application/pdf"?"pdf":uploadFile.type==="image/png"?"png":uploadFile.type==="image/webp"?"webp":"jpg";
     const path=access.session.user.id+"/"+crypto.randomUUID()+"."+ext;
     const {error:upError}=await supabase.storage.from("member-private-documents").upload(path,uploadFile,{upsert:false,contentType:uploadFile.type});
