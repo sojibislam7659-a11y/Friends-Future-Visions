@@ -51,19 +51,20 @@ body:after{width:240px;height:240px;bottom:-170px;left:-100px;background:rgba(48
 </head>
 <body>
 <main class="login signup">
+ <div class="language-row"><button class="language-toggle" id="languageToggle" type="button">English</button></div>
  <div class="brand" id="signupBrandLogo" aria-label="Friends Future Vision Forever"></div>
- <h1>নিজের অ্যাকাউন্ট তৈরি করুন</h1>
- <p class="muted">Google Form-এ দেওয়া একই ইমেইল ব্যবহার করুন। ইমেইল যাচাই এবং Super Admin-এর অনুমোদন না হওয়া পর্যন্ত ওয়েবসাইটে প্রবেশ করা যাবে না।</p>
+ <h1 id="signupTitle">নিজের অ্যাকাউন্ট তৈরি করুন</h1>
+ <p class="muted" id="signupIntro">Google Form-এ দেওয়া একই ইমেইল ব্যবহার করুন। ইমেইল যাচাই এবং Super Admin-এর অনুমোদন না হওয়া পর্যন্ত ওয়েবসাইটে প্রবেশ করা যাবে না।</p>
  <form id="signupForm">
-  <label for="fullName">আপনার নাম</label><input id="fullName" autocomplete="name" maxlength="120" required placeholder="Google Form-এ দেওয়া নাম">
-  <label for="email">ইমেইল</label><input id="email" type="email" autocomplete="email" required placeholder="আপনার ইমেইল">
-  <label for="password">পাসওয়ার্ড</label><input id="password" type="password" autocomplete="new-password" minlength="12" required placeholder="কমপক্ষে ১২ অক্ষর">
-  <label for="confirmPassword">পাসওয়ার্ড আবার লিখুন</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" required placeholder="একই পাসওয়ার্ড">
+  <label for="fullName" id="fullNameLabel">আপনার নাম</label><input id="fullName" autocomplete="name" maxlength="120" required placeholder="Google Form-এ দেওয়া নাম">
+  <label for="email" id="emailLabel">ইমেইল</label><input id="email" type="email" autocomplete="email" required placeholder="আপনার ইমেইল">
+  <label for="password" id="passwordLabel">পাসওয়ার্ড</label><input id="password" type="password" autocomplete="new-password" minlength="12" required placeholder="কমপক্ষে ১২ অক্ষর">
+  <label for="confirmPassword" id="confirmPasswordLabel">পাসওয়ার্ড আবার লিখুন</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" required placeholder="একই পাসওয়ার্ড">
   <button class="submit" id="signupButton" type="submit">অ্যাকাউন্ট তৈরি করুন</button>
  </form>
  <div class="message" id="message" role="status" aria-live="polite"></div>
- <p class="small">ইমেইলটি Google Form/সদস্য রেকর্ডের ইমেইলের সঙ্গে মিলতে হবে। ভুল ইমেইল দিয়ে অ্যাকাউন্ট খুললে Super Admin সেটি অনুমোদন করতে পারবেন না। পাসওয়ার্ড শুধু Supabase Auth-এ নিরাপদভাবে সংরক্ষিত হবে।</p>
- <p class="small signup-links"><a href="login.html">আগে থেকেই অ্যাকাউন্ট আছে? Login করুন</a></p>
+ <p class="small" id="signupSecurityNote">ইমেইলটি Google Form/সদস্য রেকর্ডের ইমেইলের সঙ্গে মিলতে হবে। ভুল ইমেইল দিয়ে অ্যাকাউন্ট খুললে Super Admin সেটি অনুমোদন করতে পারবেন না। পাসওয়ার্ড শুধু Supabase Auth-এ নিরাপদভাবে সংরক্ষিত হবে।</p>
+ <p class="small signup-links"><a href="login.html" id="existingAccountLink">আগে থেকেই অ্যাকাউন্ট আছে? Login করুন</a></p>
 </main>
 <script type="module" src="signup.js"></script>
 <script type="module" src="pwa.js"></script>
