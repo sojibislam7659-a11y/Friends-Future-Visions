@@ -97,8 +97,9 @@ async function optimizeImageFile(file,purpose="photo"){
    }
   }
   if(!blob)return file;
-  if(purpose==="photo"&&file.size>targetBytes&&blob.size>targetBytes)throw new Error("Profile photo could not be compressed below 100 KB. Please choose a clearer, smaller image.");
-  if(blob.size>=file.size)return file;
+  if(purpose==="photo"&&blob.size>targetBytes)throw new Error("Profile photo could not be compressed below 100 KB. Please choose a clearer, smaller image.");
+  if(purpose==="photo"&&scale===1&&blob.size>=file.size)return file;
+  if(purpose!=="photo"&&blob.size>=file.size)return file;
   const extension=blob.type==="image/png"?"png":"webp";
   const base=file.name.replace(/\.[^.]+$/,"")||"upload";
   return new File([blob],base+"-optimized."+extension,{type:blob.type,lastModified:file.lastModified});
@@ -840,7 +841,7 @@ async function renderProfile(){
   try{
    let photoPath=null;
    if(photo?.size){
-    const uploadPhoto=photo.size<=100*1024?photo:await optimizeImageFile(photo,"photo");
+    const uploadPhoto=await optimizeImageFile(photo,"photo");
     const ext=uploadPhoto.type==="image/png"?"png":uploadPhoto.type==="image/webp"?"webp":"jpg";
     photoPath=access.session.user.id+"/"+crypto.randomUUID()+"."+ext;
     const {error:upErr}=await supabase.storage.from("member-profile-photos").upload(photoPath,uploadPhoto,{upsert:false,contentType:uploadPhoto.type});
@@ -854,7 +855,7 @@ async function renderProfile(){
    let uploaded=0;
    for(const [docType,file,identityType] of uploads){
     if(!file?.size)continue;
-    const uploadFile=file.type.startsWith("image/")?(docType==="nominee_photo"?(file.size<=100*1024?file:await optimizeImageFile(file,"photo")):await optimizeImageFile(file,"document").catch(()=>file)):file;
+    const uploadFile=file.type.startsWith("image/")?(docType==="nominee_photo"?await optimizeImageFile(file,"photo"):await optimizeImageFile(file,"document").catch(()=>file)):file;
     const ext=uploadFile.type==="application/pdf"?"pdf":uploadFile.type==="image/png"?"png":uploadFile.type==="image/webp"?"webp":"jpg";
     const path=access.session.user.id+"/"+crypto.randomUUID()+"."+ext;
     const {error:upError}=await supabase.storage.from("member-private-documents").upload(path,uploadFile,{upsert:false,contentType:uploadFile.type});
