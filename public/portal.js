@@ -23,13 +23,24 @@ function contributionLedgerTotal(rows, activeMemberIds){
 const localDate=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today=()=>localDate(new Date());
 let access=null,lang="bn";try{lang=localStorage.getItem("ffv-lang")==="en"?"en":"bn"}catch{}
+document.documentElement.lang=lang;
 const t=(bn,en)=>lang==="bn"?bn:en;
+function localizeToastMessage(message){
+ let value=String(message??"");
+ const pairs=lang==="bn"?[
+  [/Transaction ID/gi,"লেনদেন নম্বর"],[/Super Admin/gi,"সুপার অ্যাডমিন"],[/Current Password/gi,"বর্তমান পাসওয়ার্ড"],[/New Password/gi,"নতুন পাসওয়ার্ড"],[/Confirm Password/gi,"পাসওয়ার্ড নিশ্চিত করুন"],[/Payment/gi,"পেমেন্ট"],[/Amount/gi,"পরিমাণ"],[/Password/gi,"পাসওয়ার্ড"],[/Profile/gi,"প্রোফাইল"],[/Upload/gi,"আপলোড"],[/Receipt/gi,"রসিদ"],[/Print/gi,"প্রিন্ট"],[/Member/gi,"সদস্য"],[/Account/gi,"অ্যাকাউন্ট"],[/Login/gi,"লগইন"],[/Email/gi,"ইমেইল"],[/Approval/gi,"অনুমোদন"],[/Dashboard/gi,"ড্যাশবোর্ড"],[/Save/gi,"সংরক্ষণ"],[/saved/gi,"সংরক্ষিত"],[/error/gi,"ত্রুটি"],[/failed/gi,"ব্যর্থ"],[/Pending/gi,"অপেক্ষমাণ"],[/approved/gi,"অনুমোদিত"],[/rejected/gi,"বাতিল"],[/Date/gi,"তারিখ"],[/File/gi,"ফাইল"],[/Scanner/gi,"স্ক্যানার"],[/Copy/gi,"কপি"]
+ ]:[
+  [/লেনদেন নম্বর/g,"Transaction ID"],[/সুপার অ্যাডমিন/g,"Super Admin"],[/বর্তমান পাসওয়ার্ড/g,"Current Password"],[/নতুন পাসওয়ার্ড/g,"New Password"],[/পাসওয়ার্ড নিশ্চিত করুন/g,"Confirm Password"],[/পেমেন্ট/g,"Payment"],[/পরিমাণ/g,"Amount"],[/পাসওয়ার্ড/g,"Password"],[/প্রোফাইল/g,"Profile"],[/আপলোড/g,"Upload"],[/রসিদ/g,"Receipt"],[/প্রিন্ট/g,"Print"],[/সদস্য/g,"Member"],[/অ্যাকাউন্ট/g,"Account"],[/লগইন/g,"Login"],[/ইমেইল/g,"Email"],[/অনুমোদন/g,"Approval"],[/ড্যাশবোর্ড/g,"Dashboard"],[/সংরক্ষণ/g,"Save"],[/সংরক্ষিত/g,"Saved"],[/ত্রুটি/g,"Error"],[/ব্যর্থ/g,"Failed"],[/অপেক্ষমাণ/g,"Pending"],[/অনুমোদিত/g,"Approved"],[/বাতিল/g,"Rejected"],[/তারিখ/g,"Date"],[/ফাইল/g,"File"],[/স্ক্যানার/g,"Scanner"],[/কপি/g,"Copy"]
+ ];
+ for(const [pattern,replacement] of pairs)value=value.replace(pattern,replacement);
+ return value;
+}
 let toastTimer=null;
 function toast(message,isError=false){
  let n=document.getElementById("globalToast");
  if(!n){n=document.createElement("div");n.id="globalToast";n.className="toast";n.setAttribute("role","alert");n.setAttribute("aria-live","assertive");document.body.append(n)}
  n.className="toast"+(isError?" toast-error":"");
- n.textContent=String(message??"");
+ n.textContent=localizeToastMessage(message);
  n.hidden=false;
  clearTimeout(toastTimer);
  toastTimer=setTimeout(()=>{n.hidden=true},4800);
