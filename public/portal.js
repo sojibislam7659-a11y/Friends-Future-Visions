@@ -24,7 +24,16 @@ const localDate=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-
 const today=()=>localDate(new Date());
 let access=null,lang="bn";try{lang=localStorage.getItem("ffv-lang")==="en"?"en":"bn"}catch{}
 const t=(bn,en)=>lang==="bn"?bn:en;
-function toast(message){let n=document.createElement("div");n.className="toast";n.textContent=message;document.body.append(n);setTimeout(()=>n.remove(),4200)}
+let toastTimer=null;
+function toast(message,isError=false){
+ let n=document.getElementById("globalToast");
+ if(!n){n=document.createElement("div");n.id="globalToast";n.className="toast";n.setAttribute("role","alert");n.setAttribute("aria-live","assertive");document.body.append(n)}
+ n.className="toast"+(isError?" toast-error":"");
+ n.textContent=String(message??"");
+ n.hidden=false;
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>{n.hidden=true},4800);
+}
 document.addEventListener("click",async event=>{
  const numberButton=event.target.closest("[data-copy-payment-number]");
  const amountButton=event.target.closest("[data-copy-payment-amount]");
@@ -46,8 +55,8 @@ document.addEventListener("click",event=>{
 async function optimizeImageFile(file,purpose="photo"){
  if(!file?.type?.startsWith("image/"))return file;
  if(file.size>20*1024*1024)throw new Error("Original image exceeds the 20MB upload-processing limit.");
- const maxEdge=purpose==="document"?2600:purpose==="qr"?1800:1400;
- const targetBytes=purpose==="document"?1500*1024:purpose==="qr"?1500*1024:650*1024;
+ const maxEdge=purpose==="document"?2600:purpose==="qr"?1800:512;
+ const targetBytes=purpose==="document"?1500*1024:purpose==="qr"?1500*1024:100*1024;
  let source=null,cleanup=()=>{};
  try{
   if(typeof createImageBitmap==="function"){
@@ -70,12 +79,14 @@ async function optimizeImageFile(file,purpose="photo"){
   let blob;
   if(purpose==="qr")blob=await encode();
   else{
-   for(const quality of [.92,.88,.84,.80,.76,.72]){
+   for(const quality of (purpose==="photo"?[.92,.88,.84,.80,.76,.72,.68,.64,.60,.56,.52,.48]:[.92,.88,.84,.80,.76,.72])){
     const candidate=await encode(quality);blob=candidate;
     if(candidate.size<=targetBytes)break;
    }
   }
-  if(!blob||blob.size>=file.size)return file;
+  if(!blob)return file;
+  if(purpose==="photo"&&file.size>targetBytes&&blob.size>targetBytes)throw new Error("Profile photo could not be compressed below 100 KB. Please choose a clearer, smaller image.");
+  if(blob.size>=file.size)return file;
   const extension=blob.type==="image/png"?"png":"webp";
   const base=file.name.replace(/\.[^.]+$/,"")||"upload";
   return new File([blob],base+"-optimized."+extension,{type:blob.type,lastModified:file.lastModified});
@@ -715,7 +726,7 @@ async function loadProofMonth(month,allProofs){
   const senderIdentifier=String(fd.get("sender_identifier")||"").trim().replace(/[০-৯]/g,digit=>"০১২৩৪৫৬৭৮৯".indexOf(digit)).replace(/[\s-]/g,"");
   const validSenderIdentifier=/^(?:\d{4}|(?:\+?88)?01[3-9]\d{8})$/.test(senderIdentifier);
   if(!(amount>0)||!reference||!validSenderIdentifier){toast("সঠিক Amount, Transaction ID এবং Sender-এর শেষ ৪ ডিজিট অথবা সম্পূর্ণ ফোন নম্বর দিন।");return}
-  const {error}=await supabase.from("payment_submissions").insert({member_id:member.id,submitted_by:access.session.user.id,amount,payment_date:fd.get("date"),payment_method:fd.get("method"),reference_no:reference,sender_identifier:senderIdentifier,status:"pending"});
+  const {error}=await supabase.from("payment_submissions").insert({member_id:member.id,submitted_by:access.session.user.id,amount,payment_date:fd.get("date"),payment_method:fd.get("method"),reference_no:normalizedReference,sender_identifier:senderIdentifier,status:"pending"});
   if(error){toast(error.code==="23505"?"এই Transaction ID আগে জমা দেওয়া হয়েছে।":error.message,true)}else{toast("Payment যাচাইয়ের জন্য জমা হয়েছে।");renderPayment()}
  });
 }
@@ -789,7 +800,7 @@ async function renderProfile(){
   try{
    let photoPath=null;
    if(photo?.size){
-    const uploadPhoto=await optimizeImageFile(photo,"photo").catch(()=>photo);
+    const uploadPhoto=await optimizeImageFile(photo,"photo");
     const ext=uploadPhoto.type==="image/png"?"png":uploadPhoto.type==="image/webp"?"webp":"jpg";
     photoPath=access.session.user.id+"/"+crypto.randomUUID()+"."+ext;
     const {error:upErr}=await supabase.storage.from("member-profile-photos").upload(photoPath,uploadPhoto,{upsert:false,contentType:uploadPhoto.type});
@@ -803,7 +814,7 @@ async function renderProfile(){
    let uploaded=0;
    for(const [docType,file,identityType] of uploads){
     if(!file?.size)continue;
-    const uploadFile=file.type.startsWith("image/")?await optimizeImageFile(file,docType==="nominee_photo"?"photo":"document").catch(()=>file):file;
+    const uploadFile=file.type.startsWith("image/")?(docType==="nominee_photo"?await optimizeImageFile(file,"photo"):await optimizeImageFile(file,"document").catch(()=>file)):file;
     const ext=uploadFile.type==="application/pdf"?"pdf":uploadFile.type==="image/png"?"png":uploadFile.type==="image/webp"?"webp":"jpg";
     const path=access.session.user.id+"/"+crypto.randomUUID()+"."+ext;
     const {error:upError}=await supabase.storage.from("member-private-documents").upload(path,uploadFile,{upsert:false,contentType:uploadFile.type});
