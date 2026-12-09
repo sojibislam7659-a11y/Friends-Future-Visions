@@ -4,6 +4,7 @@ import { requireRole } from "./auth-guard.js";
 import { enablePush } from "./push.js";
 import { installPwa } from "./pwa.js";
 import { BRAND_LOGO_SVG } from "./brand-logo.js";
+import { optimizeImageFile } from "./image-optimizer.js";
 
 const root=document.getElementById("app");
 const page=document.body.dataset.page||"dashboard";
@@ -64,47 +65,7 @@ document.addEventListener("click",event=>{
  popup.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Payment Receipt</title><style>body{font:15px Arial,sans-serif;color:#111;padding:28px;max-width:520px;margin:auto}h1{font-size:22px}table{width:100%;border-collapse:collapse}td{padding:10px 6px;border-bottom:1px solid #ddd}td:first-child{color:#555;width:38%}.foot{margin-top:24px;color:#555;font-size:12px}@media print{button{display:none}}</style></head><body><h1>Friends Future Vision Forever</h1><h2>Payment Receipt</h2><table>'+fields.map(([k,v])=>'<tr><td>'+esc(k)+'</td><td><strong>'+esc(v)+'</strong></td></tr>').join("")+'</table><p class="foot">Payment claim receipt. Approval is subject to Super Admin verification.</p><button onclick="window.print()">Print / Save PDF</button></body></html>');
  popup.document.close();
 });
-async function optimizeImageFile(file,purpose="photo"){
- if(!file?.type?.startsWith("image/"))return file;
- if(file.size>20*1024*1024)throw new Error("Original image exceeds the 20MB upload-processing limit.");
- const maxEdge=purpose==="document"?2600:purpose==="qr"?1800:512;
- const targetBytes=purpose==="document"?1500*1024:purpose==="qr"?1500*1024:100*1024;
- let source=null,cleanup=()=>{};
- try{
-  if(typeof createImageBitmap==="function"){
-   source=await createImageBitmap(file);
-   cleanup=()=>source?.close?.();
-  }else{
-   const url=URL.createObjectURL(file),image=new Image();
-   image.src=url;await image.decode();source=image;cleanup=()=>URL.revokeObjectURL(url);
-  }
-  const scale=Math.min(1,maxEdge/Math.max(source.width,source.height));
-  const canvas=document.createElement("canvas");
-  canvas.width=Math.max(1,Math.round(source.width*scale));
-  canvas.height=Math.max(1,Math.round(source.height*scale));
-  const context=canvas.getContext("2d",{alpha:false});
-  if(!context)throw new Error("Image processing canvas unavailable");
-  context.fillStyle="#fff";context.fillRect(0,0,canvas.width,canvas.height);
-  context.drawImage(source,0,0,canvas.width,canvas.height);
-  const outputType=purpose==="qr"?"image/png":"image/webp";
-  const encode=quality=>new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Image encoding failed")),outputType,quality));
-  let blob;
-  if(purpose==="qr")blob=await encode();
-  else{
-   for(const quality of (purpose==="photo"?[.92,.88,.84,.80,.76,.72,.68,.64,.60,.56,.52,.48]:[.92,.88,.84,.80,.76,.72])){
-    const candidate=await encode(quality);blob=candidate;
-    if(candidate.size<=targetBytes)break;
-   }
-  }
-  if(!blob)return file;
-  if(purpose==="photo"&&blob.size>targetBytes)throw new Error("Profile photo could not be compressed below 100 KB. Please choose a clearer, smaller image.");
-  if(purpose==="photo"&&scale===1&&blob.size>=file.size)return file;
-  if(purpose!=="photo"&&blob.size>=file.size)return file;
-  const extension=blob.type==="image/png"?"png":"webp";
-  const base=file.name.replace(/\.[^.]+$/,"")||"upload";
-  return new File([blob],base+"-optimized."+extension,{type:blob.type,lastModified:file.lastModified});
- }finally{cleanup()}
-}
+
 async function refreshUnreadCount(){
  const badges=[...document.querySelectorAll("#unreadCount,#mobileUnreadCount")];
  const userId=access?.session?.user?.id;
@@ -630,11 +591,11 @@ async function loadProofMonth(month,allProofs){
      uploadFiles=await Promise.all(files.map(async file=>{
       if(!file.type.startsWith("image/"))return file;
       try{return (await scanDocumentImage(file,scanMode,scanRotation)).file}
-      catch(scanError){console.warn("Automatic document scan failed; using compression",scanError);return await optimizeImageFile(file,"document").catch(()=>file)}
+      catch(scanError){console.warn("Automatic document scan failed; using compression",scanError);return await optimizeImageFile(file,"document")}
      }));
     }catch(scannerError){
      console.warn("Automatic scanner unavailable; compressing images only",scannerError);
-     uploadFiles=await Promise.all(files.map(file=>file.type.startsWith("image/")?optimizeImageFile(file,"document").catch(()=>file):file));
+     uploadFiles=await Promise.all(files.map(file=>file.type.startsWith("image/")?optimizeImageFile(file,"document"):file));
      scanStatus.textContent="Scanner পাওয়া যায়নি; ছবি compress করে upload হবে।";
     }
    }
@@ -695,7 +656,7 @@ async function loadProofMonth(month,allProofs){
    let paymentSaved=false;
    try{
     for(const item of uploads){
-     const uploadFile=await optimizeImageFile(item.file,"qr").catch(()=>item.file);
+     const uploadFile=await optimizeImageFile(item.file,"qr");
      const ext=uploadFile.type==="image/png"?"png":uploadFile.type==="image/jpeg"?"jpg":"webp";
      const path=item.method+"/"+crypto.randomUUID()+"."+ext;
      const {error}=await supabase.storage.from("payment-qr").upload(path,uploadFile,{upsert:false,contentType:uploadFile.type});
@@ -806,7 +767,7 @@ async function renderProfile(){
  }));
  const photoPreview=profilePhoto.data?.signedUrl?'<img class="profile-upload-preview" src="'+esc(profilePhoto.data.signedUrl)+'" alt="Current approved profile photo">':'<div class="profile-upload-placeholder">ছবি নেই</div>';
  const nomineePreview=nomineePhoto.data?.signedUrl?'<img class="profile-upload-preview nominee-preview" src="'+esc(nomineePhoto.data.signedUrl)+'" alt="Current approved nominee photo">':'<div class="profile-upload-placeholder">ছবি নেই</div>';
- setPage('<h1>My Profile</h1><p class="lead">আপনার তথ্য ও ছবি পরিবর্তনের অনুরোধ Super Admin অনুমোদন না করা পর্যন্ত মূল Profile-এ কার্যকর হবে না। NID ও Nominee-এর ফাইল শুধু আপনি এবং Super Admin দেখতে পারবেন।</p><div class="grid member-profile-summary">'+card("Member ID",m.member_no||"—")+card("Monthly contribution",m.monthly_contribution?money(m.monthly_contribution):"৳2,000 (default)")+card("Total Deposit",money(totalDeposit))+card("Total Due",totalDue)+'</div><section class="section"><h2>আপনার পরিচয়পত্র</h2><div class="list">'+(approvedDocuments.join("")||empty("অনুমোদিত পরিচয়পত্র পাওয়া যায়নি।"))+'</div></section><form id="profileRequest"><section class="section"><h2>ব্যক্তিগত তথ্য</h2><div class="form-grid">'+inputs+'</div></section><section class="section"><h2>Profile Picture</h2><div class="upload-card"><div class="upload-preview-wrap">'+photoPreview+'</div><div class="field"><label>নিজের Profile Picture · JPG, PNG বা WEBP · সর্বোচ্চ 5MB</label><input type="file" name="photo" accept="image/jpeg,image/png,image/webp"><small class="muted">Personal Profile-এ ছবি Rectangular দেখাবে। নতুন ছবি Approve না হওয়া পর্যন্ত পুরোনো ছবিই থাকবে।</small></div></div></section><section class="section"><h2>পরিচয়পত্র ও Nominee-এর ছবি</h2><div class="upload-grid"><div class="upload-card"><strong>নিজের পরিচয়পত্র</strong><div class="field"><label for="memberNidType">Document type</label><select id="memberNidType" name="member_nid_type"><option value="nid" '+(m.member_identity_document_type==="nid"?"selected":"")+'>NID</option><option value="birth_registration" '+(m.member_identity_document_type==="birth_registration"?"selected":"")+'>Birth Registration</option><option value="passport" '+(m.member_identity_document_type==="passport"?"selected":"")+'>Passport</option></select></div><label class="dropzone">ছবি/PDF নির্বাচন করুন<input type="file" name="member_nid" accept="image/jpeg,image/png,image/webp,application/pdf"></label><small class="muted">JPG, PNG, WEBP বা PDF · সর্বোচ্চ 10MB</small></div><div class="upload-card"><strong>Nominee-এর পরিচয়পত্র</strong><div class="field"><label for="nomineeNidType">Document type</label><select id="nomineeNidType" name="nominee_nid_type"><option value="nid" '+(m.nominee_identity_document_type==="nid"?"selected":"")+'>NID</option><option value="birth_registration" '+(m.nominee_identity_document_type==="birth_registration"?"selected":"")+'>Birth Registration</option><option value="passport" '+(m.nominee_identity_document_type==="passport"?"selected":"")+'>Passport</option></select></div><label class="dropzone">ছবি/PDF নির্বাচন করুন<input type="file" name="nominee_nid" accept="image/jpeg,image/png,image/webp,application/pdf"></label><small class="muted">JPG, PNG, WEBP বা PDF · সর্বোচ্চ 10MB</small></div><div class="upload-card"><strong>Nominee Picture</strong><div class="upload-preview-wrap">'+nomineePreview+'</div><label class="dropzone">Nominee-এর ছবি নির্বাচন করুন<input type="file" name="nominee_photo" accept="image/jpeg,image/png,image/webp"></label><small class="muted">JPG, PNG বা WEBP · সর্বোচ্চ 5MB</small></div></div></section><div class="notice">সব নতুন ফাইল প্রথমে Pending Approval থাকবে। অনুমোদনের আগে অন্য সদস্য বা আপনার সক্রিয় Profile-এ নতুন ফাইল দেখানো হবে না। NID এবং Nominee NID অন্য কোনো সদস্য দেখতে পারবেন না।</div><div class="form-actions"><button type="submit" id="profileSubmit">পরিবর্তন ও ফাইল জমা দিন</button></div></form><section class="section"><h2>Password পরিবর্তন</h2><form id="passwordChangeForm"><div class="form-grid"><div class="field"><label for="currentPassword">Current Password</label><input id="currentPassword" name="current_password" type="password" autocomplete="current-password" required></div><div class="field"><label for="newPasswordProfile">New Password</label><input id="newPasswordProfile" name="new_password" type="password" autocomplete="new-password" minlength="8" required></div><div class="field"><label for="confirmPasswordProfile">Confirm New Password</label><input id="confirmPasswordProfile" name="confirm_password" type="password" autocomplete="new-password" minlength="8" required></div></div><div class="form-actions"><button type="submit" id="passwordChangeButton">Password পরিবর্তন করুন</button></div></form><p class="muted small">Password কমপক্ষে ৮ অক্ষরের হতে হবে।</p></section><section class="section"><h2>Profile request history</h2><div class="list">'+((requests.data||[]).map(r=>'<article class="list-item"><strong>'+esc(r.status)+'</strong><small>'+esc(new Date(r.created_at).toLocaleString())+'</small><p>'+esc(r.admin_note||"")+'</p></article>').join("")||empty("কোনো অনুরোধ নেই।"))+'</div></section><section class="section"><h2>আপনার Upload Status</h2><div class="list">'+(docRows.join("")||empty("কোনো NID বা Nominee ফাইল জমা দেওয়া হয়নি।"))+'</div></section>');
+ setPage('<h1>My Profile</h1><p class="lead">আপনার তথ্য ও ছবি পরিবর্তনের অনুরোধ Super Admin অনুমোদন না করা পর্যন্ত মূল Profile-এ কার্যকর হবে না। NID ও Nominee-এর ফাইল শুধু আপনি এবং Super Admin দেখতে পারবেন।</p><div class="grid member-profile-summary">'+card("Member ID",m.member_no||"—")+card("Monthly contribution",m.monthly_contribution?money(m.monthly_contribution):"৳2,000 (default)")+card("Total Deposit",money(totalDeposit))+card("Total Due",totalDue)+'</div><section class="section"><h2>আপনার পরিচয়পত্র</h2><div class="list">'+(approvedDocuments.join("")||empty("অনুমোদিত পরিচয়পত্র পাওয়া যায়নি।"))+'</div></section><form id="profileRequest"><section class="section"><h2>ব্যক্তিগত তথ্য</h2><div class="form-grid">'+inputs+'</div></section><section class="section"><h2>Profile Picture</h2><div class="upload-card"><div class="upload-preview-wrap">'+photoPreview+'</div><div class="field"><label>নিজের Profile Picture · JPG, PNG বা WEBP · সর্বোচ্চ 20MB</label><input type="file" name="photo" accept="image/jpeg,image/png,image/webp"><small class="muted">Personal Profile-এ ছবি Rectangular দেখাবে। নতুন ছবি Approve না হওয়া পর্যন্ত পুরোনো ছবিই থাকবে।</small></div></div></section><section class="section"><h2>পরিচয়পত্র ও Nominee-এর ছবি</h2><div class="upload-grid"><div class="upload-card"><strong>নিজের পরিচয়পত্র</strong><div class="field"><label for="memberNidType">Document type</label><select id="memberNidType" name="member_nid_type"><option value="nid" '+(m.member_identity_document_type==="nid"?"selected":"")+'>NID</option><option value="birth_registration" '+(m.member_identity_document_type==="birth_registration"?"selected":"")+'>Birth Registration</option><option value="passport" '+(m.member_identity_document_type==="passport"?"selected":"")+'>Passport</option></select></div><label class="dropzone">ছবি/PDF নির্বাচন করুন<input type="file" name="member_nid" accept="image/jpeg,image/png,image/webp,application/pdf"></label><small class="muted">JPG, PNG, WEBP বা PDF · সর্বোচ্চ 10MB</small></div><div class="upload-card"><strong>Nominee-এর পরিচয়পত্র</strong><div class="field"><label for="nomineeNidType">Document type</label><select id="nomineeNidType" name="nominee_nid_type"><option value="nid" '+(m.nominee_identity_document_type==="nid"?"selected":"")+'>NID</option><option value="birth_registration" '+(m.nominee_identity_document_type==="birth_registration"?"selected":"")+'>Birth Registration</option><option value="passport" '+(m.nominee_identity_document_type==="passport"?"selected":"")+'>Passport</option></select></div><label class="dropzone">ছবি/PDF নির্বাচন করুন<input type="file" name="nominee_nid" accept="image/jpeg,image/png,image/webp,application/pdf"></label><small class="muted">JPG, PNG, WEBP বা PDF · সর্বোচ্চ 10MB</small></div><div class="upload-card"><strong>Nominee Picture</strong><div class="upload-preview-wrap">'+nomineePreview+'</div><label class="dropzone">Nominee-এর ছবি নির্বাচন করুন<input type="file" name="nominee_photo" accept="image/jpeg,image/png,image/webp"></label><small class="muted">JPG, PNG বা WEBP · সর্বোচ্চ 5MB</small></div></div></section><div class="notice">সব নতুন ফাইল প্রথমে Pending Approval থাকবে। অনুমোদনের আগে অন্য সদস্য বা আপনার সক্রিয় Profile-এ নতুন ফাইল দেখানো হবে না। NID এবং Nominee NID অন্য কোনো সদস্য দেখতে পারবেন না।</div><div class="form-actions"><button type="submit" id="profileSubmit">পরিবর্তন ও ফাইল জমা দিন</button></div></form><section class="section"><h2>Password পরিবর্তন</h2><form id="passwordChangeForm"><div class="form-grid"><div class="field"><label for="currentPassword">Current Password</label><input id="currentPassword" name="current_password" type="password" autocomplete="current-password" required></div><div class="field"><label for="newPasswordProfile">New Password</label><input id="newPasswordProfile" name="new_password" type="password" autocomplete="new-password" minlength="8" required></div><div class="field"><label for="confirmPasswordProfile">Confirm New Password</label><input id="confirmPasswordProfile" name="confirm_password" type="password" autocomplete="new-password" minlength="8" required></div></div><div class="form-actions"><button type="submit" id="passwordChangeButton">Password পরিবর্তন করুন</button></div></form><p class="muted small">Password কমপক্ষে ৮ অক্ষরের হতে হবে।</p></section><section class="section"><h2>Profile request history</h2><div class="list">'+((requests.data||[]).map(r=>'<article class="list-item"><strong>'+esc(r.status)+'</strong><small>'+esc(new Date(r.created_at).toLocaleString())+'</small><p>'+esc(r.admin_note||"")+'</p></article>').join("")||empty("কোনো অনুরোধ নেই।"))+'</div></section><section class="section"><h2>আপনার Upload Status</h2><div class="list">'+(docRows.join("")||empty("কোনো NID বা Nominee ফাইল জমা দেওয়া হয়নি।"))+'</div></section>');
  const passwordForm=document.getElementById("passwordChangeForm");
  passwordForm.addEventListener("submit",async event=>{
   event.preventDefault();
@@ -832,7 +793,7 @@ async function renderProfile(){
   const selected=[photo,memberDoc,nomineeDoc,nomineePic].filter(f=>f&&f.size);
   if(!Object.keys(changes).length&&!selected.length){toast("কোনো পরিবর্তন বা ফাইল নির্বাচন করা হয়নি।");return}
   for(const f of selected){
-   const isPhoto=f===photo||f===nomineePic,limit=isPhoto?5*1024*1024:10*1024*1024;
+   const isPhoto=f===photo||f===nomineePic,limit=isPhoto?20*1024*1024:10*1024*1024;
    const allowed=isPhoto?["image/jpeg","image/png","image/webp"]:["image/jpeg","image/png","image/webp","application/pdf"];
    if(f.size>limit){toast(f.name+" ফাইলের আকার সীমার বেশি।");return}
    if(!allowed.includes(f.type)){toast(f.name+" ফাইলের ধরন গ্রহণযোগ্য নয়।");return}
@@ -855,7 +816,7 @@ async function renderProfile(){
    let uploaded=0;
    for(const [docType,file,identityType] of uploads){
     if(!file?.size)continue;
-    const uploadFile=file.type.startsWith("image/")?(docType==="nominee_photo"?await optimizeImageFile(file,"photo"):await optimizeImageFile(file,"document").catch(()=>file)):file;
+    const uploadFile=file.type.startsWith("image/")?(docType==="nominee_photo"?await optimizeImageFile(file,"photo"):await optimizeImageFile(file,"document")):file;
     const ext=uploadFile.type==="application/pdf"?"pdf":uploadFile.type==="image/png"?"png":uploadFile.type==="image/webp"?"webp":"jpg";
     const path=access.session.user.id+"/"+crypto.randomUUID()+"."+ext;
     const {error:upError}=await supabase.storage.from("member-private-documents").upload(path,uploadFile,{upsert:false,contentType:uploadFile.type});
