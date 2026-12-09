@@ -133,7 +133,7 @@ const uiTranslations={
 function localizePageUI(){
  const root=document.getElementById("pageContent");if(!root)return;
  const pairs=uiTranslations[lang]||[];
- root.querySelectorAll("h1,h2,h3,label,button,th,option,p,.lead,.muted,.empty,.notice,.success,.error,.pill,.field small").forEach(element=>{
+ root.querySelectorAll("h1,h2,h3,label,button,a,summary,legend,figcaption,small,th,option,p,.lead,.muted,.empty,.notice,.success,.error,.pill").forEach(element=>{
   if(element.closest("[data-no-translate],.list-item,.notification-list,.person,.member-profile-summary,.member-profile-field"))return;
   const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT),nodes=[];
   while(walker.nextNode())nodes.push(walker.currentNode);
