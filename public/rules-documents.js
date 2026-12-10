@@ -91,7 +91,7 @@ async function load() {
       + '<h3>নিয়মাবলির পৃষ্ঠা আপলোড</h3>'
       + '<label class="dropzone" for="rulesFiles">একসঙ্গে একাধিক PDF / JPG / PNG / WEBP ফাইল নির্বাচন করুন'
       + '<input id="rulesFiles" name="files" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple required>'
-      + '</label><p class="muted small">সর্বোচ্চ ৩০টি ফাইল · প্রতিটি সর্বোচ্চ ১০ MB · মোট সর্বোচ্চ ৫০ MB। নির্বাচিত ফাইলের ক্রম অনুযায়ী পৃষ্ঠা সাজানো হবে।</p>'
+      + '</label><p class="muted small">সর্বোচ্চ ৩০টি ফাইল · প্রতিটি সর্বোচ্চ ১০ MB · মোট সর্বোচ্চ ৫০ MB। আপনি যেভাবে ফাইল নির্বাচন করবেন, সেই ধারায় পৃষ্ঠা সাজানো হবে।</p>'
       + '<div class="form-actions"><button type="submit" id="uploadRulesButton">Upload and Publish</button><span id="rulesUploadStatus" class="muted small" role="status"></span></div>'
       + '</form>'
     : "");
