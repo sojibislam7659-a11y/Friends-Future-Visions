@@ -59,6 +59,7 @@ test("Rules page is document-only and no longer shows the old text editor fields
   await expect(page.locator("#rulesEditForm")).toHaveCount(0);
   await expect(page.locator("body")).not.toContainText("শিরোনাম");
   await expect(page.locator("body")).not.toContainText("বিবরণ");
+  await expect(page.locator("body")).not.toContainText("ক্রম");
   await expect(page.locator("body")).not.toContainText("প্রকাশিত থাকবে");
   expect(pageErrors, "Rules page JavaScript errors detected").toEqual([]);
 });
