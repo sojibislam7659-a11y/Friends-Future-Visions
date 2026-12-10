@@ -47,3 +47,18 @@ test("Unauthenticated visitor can view aggregate-only public Data", async ({ pag
   await expect(page.locator("#siteNav")).toContainText("DATA");
   await page.screenshot({ path: `playwright-release-results/public-data-${page.viewportSize()?.width || "unknown"}.png`, fullPage: true });
 });
+
+test("Rules page is document-only and no longer shows the old text editor fields", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+
+  const response = await page.goto(`${baseURL}/rules.html`, { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+  await expect(page.locator("h1")).toContainText("সমিতির নিয়মাবলি");
+  await expect(page.locator("#deedContent")).toBeVisible();
+  await expect(page.locator("#rulesEditForm")).toHaveCount(0);
+  await expect(page.locator("body")).not.toContainText("শিরোনাম");
+  await expect(page.locator("body")).not.toContainText("বিবরণ");
+  await expect(page.locator("body")).not.toContainText("প্রকাশিত থাকবে");
+  expect(pageErrors, "Rules page JavaScript errors detected").toEqual([]);
+});
