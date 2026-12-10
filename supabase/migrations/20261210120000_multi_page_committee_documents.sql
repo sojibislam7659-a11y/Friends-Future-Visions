@@ -45,7 +45,7 @@ BEGIN
     RAISE EXCEPTION 'Select between 1 and 30 document pages';
   END IF;
 
-  IF (SELECT count(DISTINCT x) FROM unnest(p_document_ids) AS x)
+  IF (SELECT count(DISTINCT id) FROM unnest(p_document_ids) AS input(id))
      <> cardinality(p_document_ids) THEN
     RAISE EXCEPTION 'Duplicate document IDs are not allowed';
   END IF;
@@ -99,11 +99,13 @@ GRANT EXECUTE ON FUNCTION public.set_current_committee_document_batch(uuid[]) TO
 -- Preserve compatibility for any older client still publishing one page.
 CREATE OR REPLACE FUNCTION private.set_current_committee_document(p_document_id uuid)
 RETURNS void
-LANGUAGE sql
+LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
 AS $function$
+BEGIN
   PERFORM private.set_current_committee_document_batch(ARRAY[p_document_id]);
+END;
 $function$;
 
 CREATE OR REPLACE FUNCTION public.set_current_committee_document(p_document_id uuid)
