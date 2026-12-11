@@ -102,12 +102,58 @@ const uiTranslations={
 };
 const uiPhraseTranslations={
  bn:[
-  ["Admin Change Audit","অ্যাডমিন পরিবর্তন নিরীক্ষা"],["মাসিক জমার হার সম্পাদনা","মাসিক জমার হার সম্পাদনা"],["কার্যকর হওয়ার তারিখ (মাসের ১ তারিখ)","কার্যকর হওয়ার তারিখ (মাসের ১ তারিখ)"],["প্রত্যেক সদস্যের মাসিক হার আলাদাভাবে দিন। একবার Save করলে সব পরিবর্তন একসঙ্গে সংরক্ষিত হবে।","প্রত্যেক সদস্যের মাসিক হার আলাদাভাবে দিন। একবার সংরক্ষণ করলে সব পরিবর্তন একসঙ্গে সংরক্ষিত হবে।"],["Monthly contribution rate","মাসিক জমার হার"],["Member deposits and dues","সদস্যদের জমা ও বকেয়া"],["Current rate (selected date)","নির্বাচিত তারিখের বর্তমান হার"],["New monthly rate","নতুন মাসিক হার"],["Member Name","সদস্যের নাম"],["Member ID","সদস্য আইডি"],["Total Deposit","মোট জমা"],["Total Due","মোট বকেয়া"],["Save Changes","পরিবর্তন সংরক্ষণ"],["Super Admin only","শুধু সুপার অ্যাডমিন"],["Rate not set","হার নির্ধারণ করা হয়নি"],["পরিবর্তনের ইতিহাস দেখুন · সর্বশেষ ৫০টি","সর্বশেষ ৫০টি পরিবর্তন দেখুন"],["Audit বন্ধ করুন","নিরীক্ষা বন্ধ করুন"],["Payment History","পেমেন্টের ইতিহাস"],["Payment Proof","পেমেন্টের প্রমাণ"],["Personal Due","ব্যক্তিগত বকেয়া"],["Member Info","সদস্য তথ্য"],["Pending profile changes","অপেক্ষমাণ প্রোফাইল পরিবর্তন"],["Pending private ID documents","অপেক্ষমাণ ব্যক্তিগত পরিচয়পত্র"],["Pending website signups","অপেক্ষমাণ ওয়েবসাইট নিবন্ধন"],["Pending Google Form registrations","অপেক্ষমাণ গুগল ফর্ম নিবন্ধন"]
+  ["Admin Change Audit","অ্যাডমিন পরিবর্তন নিরীক্ষা"],
+  ["Monthly contribution rate","মাসিক জমার হার"],
+  ["Edit monthly contribution rates","মাসিক জমার হার সম্পাদনা"],
+  ["Member deposits and dues","সদস্যদের জমা ও বকেয়া"],
+  ["Current rate (selected date)","নির্বাচিত তারিখের বর্তমান হার"],
+  ["New monthly rate","নতুন মাসিক হার"],
+  ["Member Name","সদস্যের নাম"],["Member ID","সদস্য আইডি"],["Total Deposit","মোট জমা"],["Total Due","মোট বকেয়া"],
+  ["Save Changes","পরিবর্তন সংরক্ষণ"],["Super Admin only","শুধু সুপার অ্যাডমিন"],["Rate not set","হার নির্ধারণ করা হয়নি"],
+  ["View change history · latest 50","সর্বশেষ ৫০টি পরিবর্তনের ইতিহাস দেখুন"],["Hide audit","নিরীক্ষা বন্ধ করুন"],
+  ["Payment History","পেমেন্টের ইতিহাস"],["Payment Proof","পেমেন্টের প্রমাণ"],["Personal Due","জমা ও বকেয়া"],["Member Info","সদস্য তথ্য"],
+  ["Pending profile changes","অপেক্ষমাণ প্রোফাইল পরিবর্তন"],["Pending private ID documents","অপেক্ষমাণ ব্যক্তিগত পরিচয়পত্র"],
+  ["Pending website signups","অপেক্ষমাণ ওয়েবসাইট নিবন্ধন"],["Pending Google Form registrations","অপেক্ষমাণ গুগল ফর্ম নিবন্ধন"],
+  ["Login Account setup","লগইন অ্যাকাউন্ট সেটআপ"],["Login email","লগইন ইমেইল"],["Create login ID / set temporary password","লগইন আইডি তৈরি / অস্থায়ী পাসওয়ার্ড নির্ধারণ"],
+  ["New financial transaction","নতুন আর্থিক লেনদেন"],["Financial Ledger","আর্থিক খতিয়ান"],["Remove Member","সদস্য অপসারণ"],
+  ["Payment account settings","পেমেন্ট অ্যাকাউন্ট সেটিংস"],["Pending payment submissions","অপেক্ষমাণ পেমেন্ট জমার অনুরোধ"],
+  ["Payment submission","পেমেন্ট জমার অনুরোধ"],["Your payment history","আপনার পেমেন্টের ইতিহাস"],["Submit for verification","যাচাইয়ের জন্য জমা দিন"],
+  ["Receipt / Print","রসিদ / প্রিন্ট"],["Upload new proof","নতুন প্রমাণপত্র আপলোড"],["Proof month","প্রমাণপত্রের মাস"],
+  ["Document Scanner","নথি স্ক্যানার"],["Scan & Enhance Images","ছবি স্ক্যান ও উন্নত করুন"],["Apply Crop","ছাঁটাই প্রয়োগ করুন"],
+  ["Amount (৳)","জমার পরিমাণ (৳)"],["Payment method","পেমেন্টের মাধ্যম"],["Payment date","পেমেন্টের তারিখ"],
+  ["Transaction ID","লেনদেন নম্বর"],["Name","নাম"],
+  ["প্রত্যেক সদস্যের মাসিক হার আলাদাভাবে দিন। একবার Save করলে সব পরিবর্তন একসঙ্গে সংরক্ষিত হবে।","প্রত্যেক সদস্যের মাসিক জমার হার আলাদাভাবে দিন। একবারে সব পরিবর্তন সংরক্ষণ করুন।"],
+  ["কার্যকর হওয়ার তারিখ (মাসের ১ তারিখ)","কার্যকর হওয়ার তারিখ (মাসের ১ তারিখ)"],
+  ["সবার জন্য ডিফল্ট মাসিক জমা ৳২,০০০। Super Admin প্রয়োজন হলে সদস্যভেদে হার পরিবর্তন করতে পারবেন; Due স্বয়ংক্রিয়ভাবে আপডেট হবে।","সবার জন্য ডিফল্ট মাসিক জমা ৳২,০০০। সুপার অ্যাডমিন প্রয়োজন অনুযায়ী সদস্যভেদে হার পরিবর্তন করতে পারবেন; বকেয়া স্বয়ংক্রিয়ভাবে হালনাগাদ হবে।"],
+  ["আগাম জমা Total Deposit-এ সঙ্গে সঙ্গে যোগ হবে; তবে Due কমবে সেই Accounting Month এ পৌঁছালে।","আগাম জমা মোট জমার সঙ্গে সঙ্গে যোগ হবে; তবে সংশ্লিষ্ট হিসাবের মাস এলে বকেয়া কমবে।"],
+  ["Login Account তৈরি/সেট","লগইন অ্যাকাউন্ট তৈরি/সেট"],["Login Gmail / Email","লগইন ইমেইল"],
+  ["Login ID তৈরি / Temporary Password সেট","লগইন আইডি তৈরি / অস্থায়ী পাসওয়ার্ড নির্ধারণ"],
+  ["Sender-এর শেষ ৪ ডিজিট অথবা সম্পূর্ণ ফোন নম্বর","প্রেরকের শেষ ৪ সংখ্যা অথবা সম্পূর্ণ ফোন নম্বর"]
  ],
  en:[
-  ["অ্যাডমিন পরিবর্তন নিরীক্ষা","Admin Change Audit"],["মাসিক জমার হার সম্পাদনা","Edit monthly contribution rates"],["কার্যকর হওয়ার তারিখ (মাসের ১ তারিখ)","Effective date (first day of month)"],["প্রত্যেক সদস্যের মাসিক হার আলাদাভাবে দিন। একবার Save করলে সব পরিবর্তন একসঙ্গে সংরক্ষিত হবে।","Enter each member’s monthly rate separately. Save once to apply all changes."],["মাসিক জমার হার","Monthly contribution rate"],["সদস্যদের জমা ও বকেয়া","Member deposits and dues"],["নির্বাচিত তারিখের বর্তমান হার","Current rate (selected date)"],["নতুন মাসিক হার","New monthly rate"],["সদস্যের নাম","Member Name"],["সদস্য আইডি","Member ID"],["মোট জমা","Total Deposit"],["মোট বকেয়া","Total Due"],["পরিবর্তন সংরক্ষণ","Save Changes"],["শুধু সুপার অ্যাডমিন","Super Admin only"],["হার নির্ধারণ করা হয়নি","Rate not set"],["সর্বশেষ ৫০টি পরিবর্তন দেখুন","Show latest 50 changes"],["নিরীক্ষা বন্ধ করুন","Hide audit"],["পেমেন্টের ইতিহাস","Payment History"],["পেমেন্টের প্রমাণ","Payment Proof"],["ব্যক্তিগত বকেয়া","Personal Due"],["সদস্য তথ্য","Member Info"],["অপেক্ষমাণ প্রোফাইল পরিবর্তন","Pending profile changes"],["অপেক্ষমাণ ব্যক্তিগত পরিচয়পত্র","Pending private ID documents"],["অপেক্ষমাণ ওয়েবসাইট নিবন্ধন","Pending website signups"],["অপেক্ষমাণ গুগল ফর্ম নিবন্ধন","Pending Google Form registrations"]
-  ["মাসিক জমার হার সম্পাদনা","Edit monthly contribution rates"],["প্রত্যেক সদস্যের মাসিক জমার হার আলাদাভাবে দিন। একবারে সব পরিবর্তন সংরক্ষণ করুন।","Enter each member’s monthly contribution rate separately. Save once to apply all changes."],["কার্যকর হওয়ার তারিখ (মাসের ১ তারিখ)","Effective date (first day of month)"],["সবার জন্য ডিফল্ট মাসিক জমা ৳২,০০০। সুপার অ্যাডমিন প্রয়োজন অনুযায়ী সদস্যভেদে হার পরিবর্তন করতে পারবেন; বকেয়া স্বয়ংক্রিয়ভাবে হালনাগাদ হবে।","The default monthly contribution is ৳2,000. The Super Admin can change rates per member; dues update automatically."],["আগাম জমা মোট জমার সঙ্গে সঙ্গে যোগ হবে; তবে সংশ্লিষ্ট হিসাবের মাস এলে বকেয়া কমবে।","Advance deposits are included in total deposits immediately; dues decrease when the relevant accounting month arrives."],["লগইন অ্যাকাউন্ট তৈরি/সেট","Create / manage login account"],["লগইন ইমেইল","Login email"],["লগইন আইডি তৈরি / অস্থায়ী পাসওয়ার্ড সেট","Create login ID / set temporary password"],["নতুন আর্থিক লেনদেন","New financial transaction"],["সদস্য অপসারণ","Remove Member"],["পেমেন্ট অ্যাকাউন্ট সেটিংস","Payment account settings"],["অপেক্ষমাণ পেমেন্ট জমার অনুরোধ","Pending payment submissions"],["পেমেন্ট জমার অনুরোধ","Payment submission"],["আপনার পেমেন্টের ইতিহাস","Your payment history"],["যাচাইয়ের জন্য জমা দিন","Submit for verification"],["রসিদ / প্রিন্ট","Receipt / Print"],["নতুন প্রমাণপত্র আপলোড","Upload new proof"],["প্রমাণপত্রের মাস","Proof month"],["নথি স্ক্যানার","Document Scanner"],["ছবি স্ক্যান ও উন্নত করুন","Scan & Enhance Images"],["ছাঁটাই প্রয়োগ করুন","Apply Crop"],["ম্যানুয়াল ছাঁটাই","Manual crop"],["প্রিভিউ প্রস্তুত","Preview ready"],["মূল ফাইল","Original files"],["জমার পরিমাণ (৳)","Amount (৳)"],["পেমেন্টের মাধ্যম","Payment method"],["পেমেন্টের তারিখ","Payment date"],["প্রেরকের শেষ ৪ সংখ্যা অথবা সম্পূর্ণ ফোন নম্বর","Sender’s last 4 digits or full phone number"]
-
+  ["অ্যাডমিন পরিবর্তন নিরীক্ষা","Admin Change Audit"],["মাসিক জমার হার","Monthly contribution rate"],["মাসিক জমার হার সম্পাদনা","Edit monthly contribution rates"],
+  ["সদস্যদের জমা ও বকেয়া","Member deposits and dues"],["নির্বাচিত তারিখের বর্তমান হার","Current rate (selected date)"],["নতুন মাসিক হার","New monthly rate"],
+  ["সদস্যের নাম","Member Name"],["সদস্য আইডি","Member ID"],["মোট জমা","Total Deposit"],["মোট বকেয়া","Total Due"],
+  ["পরিবর্তন সংরক্ষণ","Save Changes"],["শুধু সুপার অ্যাডমিন","Super Admin only"],["হার নির্ধারণ করা হয়নি","Rate not set"],
+  ["সর্বশেষ ৫০টি পরিবর্তনের ইতিহাস দেখুন","View change history · latest 50"],["নিরীক্ষা বন্ধ করুন","Hide audit"],
+  ["পেমেন্টের ইতিহাস","Payment History"],["পেমেন্টের প্রমাণ","Payment Proof"],["জমা ও বকেয়া","Deposits & Due"],["সদস্য তথ্য","Member Info"],
+  ["অপেক্ষমাণ প্রোফাইল পরিবর্তন","Pending profile changes"],["অপেক্ষমাণ ব্যক্তিগত পরিচয়পত্র","Pending private ID documents"],
+  ["অপেক্ষমাণ ওয়েবসাইট নিবন্ধন","Pending website signups"],["অপেক্ষমাণ গুগল ফর্ম নিবন্ধন","Pending Google Form registrations"],
+  ["লগইন অ্যাকাউন্ট সেটআপ","Login Account setup"],["লগইন ইমেইল","Login email"],["লগইন আইডি তৈরি / অস্থায়ী পাসওয়ার্ড নির্ধারণ","Create login ID / set temporary password"],
+  ["নতুন আর্থিক লেনদেন","New financial transaction"],["আর্থিক খতিয়ান","Financial Ledger"],["সদস্য অপসারণ","Remove Member"],
+  ["পেমেন্ট অ্যাকাউন্ট সেটিংস","Payment account settings"],["অপেক্ষমাণ পেমেন্ট জমার অনুরোধ","Pending payment submissions"],
+  ["পেমেন্ট জমার অনুরোধ","Payment submission"],["আপনার পেমেন্টের ইতিহাস","Your payment history"],["যাচাইয়ের জন্য জমা দিন","Submit for verification"],
+  ["রসিদ / প্রিন্ট","Receipt / Print"],["নতুন প্রমাণপত্র আপলোড","Upload new proof"],["প্রমাণপত্রের মাস","Proof month"],
+  ["নথি স্ক্যানার","Document Scanner"],["ছবি স্ক্যান ও উন্নত করুন","Scan & Enhance Images"],["ছাঁটাই প্রয়োগ করুন","Apply Crop"],
+  ["জমার পরিমাণ (৳)","Amount (৳)"],["পেমেন্টের মাধ্যম","Payment method"],["পেমেন্টের তারিখ","Payment date"],
+  ["লেনদেন নম্বর","Transaction ID"],["নাম","Name"],
+  ["প্রত্যেক সদস্যের মাসিক জমার হার আলাদাভাবে দিন। একবারে সব পরিবর্তন সংরক্ষণ করুন।","Enter each member’s monthly contribution rate separately. Save once to apply all changes."],
+  ["কার্যকর হওয়ার তারিখ (মাসের ১ তারিখ)","Effective date (first day of month)"],
+  ["সবার জন্য ডিফল্ট মাসিক জমা ৳২,০০০। সুপার অ্যাডমিন প্রয়োজন অনুযায়ী সদস্যভেদে হার পরিবর্তন করতে পারবেন; বকেয়া স্বয়ংক্রিয়ভাবে হালনাগাদ হবে।","The default monthly contribution is ৳2,000. The Super Admin can change rates per member; dues update automatically."],
+  ["আগাম জমা মোট জমার সঙ্গে সঙ্গে যোগ হবে; তবে সংশ্লিষ্ট হিসাবের মাস এলে বকেয়া কমবে।","Advance deposits are included in total deposits immediately; dues decrease when the relevant accounting month arrives."],
+  ["লগইন অ্যাকাউন্ট তৈরি/সেট","Login Account setup"],["লগইন ইমেইল","Login email"],
+  ["লগইন আইডি তৈরি / অস্থায়ী পাসওয়ার্ড নির্ধারণ","Create login ID / set temporary password"],
+  ["প্রেরকের শেষ ৪ সংখ্যা অথবা সম্পূর্ণ ফোন নম্বর","Sender’s last 4 digits or full phone number"]
  ]
 };
 function localizePageUI(){
