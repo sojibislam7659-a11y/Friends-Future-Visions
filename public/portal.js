@@ -45,7 +45,7 @@ function localizeToastMessage(message){
  return value;
 }
 let toastTimer=null;
-function toast(message,isError=){
+function toast(message,isError=false){
  let n=document.getElementById("globalToast");
  if(!n){n=document.createElement("div");n.id="globalToast";n.className="toast";n.setAttribute("role","alert");n.setAttribute("aria-live","assertive");document.body.append(n)}
  n.className="toast"+(isError?" toast-error":"");
