@@ -43,18 +43,18 @@ function buildPublicDrawer(isAuthenticated,role,displayName){
  const shell=document.querySelector(".shell");if(!shell)return;
  const backdrop=document.createElement("div");backdrop.className="public-drawer-backdrop";backdrop.hidden=true;
  const drawer=document.createElement("aside");drawer.className="public-drawer sidebar-panel";drawer.hidden=true;drawer.setAttribute("aria-label","Main menu");
- const links=isAuthenticated?[...(role==="super_admin"?[["admin.html","SUPER ADMIN","admin"]]:[]),["personal-due.html","PERSONAL DUE","due"],["proof.html","PROOF","proof"],["payment.html","PAYMENT","payment"],...(role==="member"?[["statement.html","MY STATEMENT","data"],["member.html","MY PROFILE","members"]]:[])]:[["login.html","LOGIN","profile"]];
+ const links=isAuthenticated?[...(role==="super_admin"?[["admin.html",t("সুপার অ্যাডমিন","SUPER ADMIN"),"admin"]]:[]),["personal-due.html",t("জমা ও বকেয়া","DEPOSITS & DUE"),"due"],["proof.html",t("জমার প্রমাণ","PROOF"),"proof"],["payment.html",t("পেমেন্ট","PAYMENT"),"payment"],...(role==="member"?[["statement.html",t("আমার বিবরণী","MY STATEMENT"),"data"],["member.html",t("আমার প্রোফাইল","MY PROFILE"),"members"]]:[])]:[["login.html",t("লগইন","LOGIN"),"profile"]];
  const targetPage=["data","rules"].includes(document.body.dataset.page||"");
  drawer.innerHTML='<div class="public-drawer-head sidebar-head"><a class="public-drawer-brand sidebar-brand" href="dashboard.html">'+BRAND_LOGO_SVG+'<strong>'+String(displayName||"Friends Future Vision Forever").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</strong></a><button type="button" class="icon-button public-drawer-close" aria-label="Close menu">×</button></div><nav class="public-drawer-nav sidebar-nav">'+links.map(([href,label,name])=>item(href,label,name)).join("")+'</nav><div class="public-drawer-footer sidebar-footer"></div>';
  const footer=drawer.querySelector(".public-drawer-footer");
  if(publicThemeButton)footer.append(publicThemeButton);
  if(isAuthenticated&&targetPage){
   if(role==="super_admin"){
-   const exportButton=document.createElement("a");exportButton.className="button secondary public-drawer-export";exportButton.href="admin.html#export";exportButton.textContent="EXPORT DATA";footer.append(exportButton);
+   const exportButton=document.createElement("a");exportButton.className="button secondary public-drawer-export";exportButton.href="admin.html#export";exportButton.textContent=t("ডাটা এক্সপোর্ট","EXPORT DATA");footer.append(exportButton);
   }else{
-   const statement=document.createElement("a");statement.className="button secondary public-drawer-statement";statement.href="statement.html";statement.textContent="MY STATEMENT PDF";footer.append(statement);
+   const statement=document.createElement("a");statement.className="button secondary public-drawer-statement";statement.href="statement.html";statement.textContent=t("আমার বিবরণী PDF","MY STATEMENT PDF");footer.append(statement);
   }
-  const install=document.createElement("button");install.type="button";install.className="secondary public-drawer-install";install.textContent="Install App";install.disabled=true;
+  const install=document.createElement("button");install.type="button";install.className="secondary public-drawer-install";install.textContent=t("অ্যাপ ইনস্টল","Install App");install.disabled=true;
   const enableInstall=()=>{install.disabled=false;};window.addEventListener("ffv-install-available",enableInstall);
   install.addEventListener("click",async()=>{const result=await installPwa();if(!result.available)install.textContent="Install unavailable";else if(result.outcome==="accepted")install.textContent="Installed";});
   footer.append(install);
