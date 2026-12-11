@@ -91,17 +91,46 @@ const uiTranslations={
   [/পেমেন্টের ইতিহাস/g,"Payment History"],[/পেমেন্টের প্রমাণ/g,"Payment Proof"],[/লেনদেন নম্বর/g,"Transaction ID"],[/সদস্য তথ্য/g,"Member Info"],[/ব্যক্তিগত বকেয়া/g,"Personal Due"],[/সুপার অ্যাডমিন/g,"Super Admin"],[/আমার বিবরণী/g,"MY STATEMENT"],[/আমার প্রোফাইল/g,"MY PROFILE"],[/আপলোডের অবস্থা/g,"Upload Status"],[/বর্তমান পাসওয়ার্ড/g,"Current Password"],[/নতুন পাসওয়ার্ড/g,"New Password"],[/পাসওয়ার্ড নিশ্চিত করুন/g,"Confirm Password"],[/পেমেন্ট/g,"Payment"],[/পরিমাণ/g,"Amount"],[/রসিদ/g,"Receipt"],[/প্রোফাইল/g,"Profile"],[/আপলোড/g,"Upload"],[/নথি/g,"Document"],[/ছবি/g,"Photo"],[/নমিনি/g,"Nominee"],[/পরিচয়/g,"Identity"],[/অবস্থা/g,"Status"],[/অপেক্ষমাণ/g,"Pending"],[/অনুমোদিত/g,"Approved"],[/প্রত্যাখ্যাত/g,"Rejected"],[/বাতিল/g,"Cancel"],[/সংরক্ষণ/g,"Save"],[/সম্পাদনা/g,"Edit"],[/মুছুন/g,"Delete"],[/খুঁজুন/g,"Search"],[/ফিল্টার/g,"Filter"],[/মাস/g,"Month"],[/বছর/g,"Year"],[/হার/g,"Rate"],[/মোট/g,"Total"],[/ব্যালেন্স/g,"Balance"],[/নগদ/g,"Cash"],[/ব্যাংক/g,"Bank"],[/বিনিয়োগ/g,"Investment"],[/ব্যয়/g,"Expense"],[/নোটিফিকেশন/g,"Notification"],[/সেটিংস/g,"Settings"],[/লেনদেন/g,"Transaction"],[/খতিয়ান/g,"Ledger"],[/প্রতিবেদন/g,"Report"],[/এক্সপোর্ট/g,"Export"],[/ইমপোর্ট/g,"Import"],[/প্রিন্ট/g,"Print"],[/বিস্তারিত/g,"Details"],[/পরিবর্তন/g,"Change"],[/জমা দিন/g,"Submit"],[/অনুরোধ/g,"Request"],[/পর্যালোচনা/g,"Review"],[/বর্তমান/g,"Current"],[/নতুন/g,"New"],[/নিশ্চিত করুন/g,"Confirm"],[/নির্বাচন করুন/g,"Select"],[/ফাইল/g,"File"],[/নাম/g,"Name"],[/ইমেইল/g,"Email"],[/পাসওয়ার্ড/g,"Password"],[/লগইন/g,"Login"],[/ড্যাশবোর্ড/g,"Dashboard"],[/ইতিহাস/g,"History"],[/ডাউনলোড/g,"Download"],[/ফিরে যান/g,"Back"],[/বন্ধ করুন/g,"Close"],[/খুলুন/g,"Open"]
  ]
 };
+const uiPhraseTranslations={
+ bn:[
+  ["Admin Change Audit","অ্যাডমিন পরিবর্তন নিরীক্ষা"],["Monthly contribution rate","মাসিক জমার হার"],["Member deposits and dues","সদস্যদের জমা ও বকেয়া"],["Current rate (selected date)","নির্বাচিত তারিখের বর্তমান হার"],["New monthly rate","নতুন মাসিক হার"],["Member Name","সদস্যের নাম"],["Member ID","সদস্য আইডি"],["Total Deposit","মোট জমা"],["Total Due","মোট বকেয়া"],["Save Changes","পরিবর্তন সংরক্ষণ"],["Super Admin only","শুধু সুপার অ্যাডমিন"],["Rate not set","হার নির্ধারণ করা হয়নি"],["Audit দেখুন · সর্বশেষ ৫০টি","সর্বশেষ ৫০টি পরিবর্তন দেখুন"],["Audit বন্ধ করুন","নিরীক্ষা বন্ধ করুন"],["Payment History","পেমেন্টের ইতিহাস"],["Payment Proof","পেমেন্টের প্রমাণ"],["Personal Due","ব্যক্তিগত বকেয়া"],["Member Info","সদস্য তথ্য"],["Pending profile changes","অপেক্ষমাণ প্রোফাইল পরিবর্তন"],["Pending private ID documents","অপেক্ষমাণ ব্যক্তিগত পরিচয়পত্র"],["Pending website signups","অপেক্ষমাণ ওয়েবসাইট নিবন্ধন"],["Pending Google Form registrations","অপেক্ষমাণ গুগল ফর্ম নিবন্ধন"]
+ ],
+ en:[
+  ["অ্যাডমিন পরিবর্তন নিরীক্ষা","Admin Change Audit"],["মাসিক জমার হার","Monthly contribution rate"],["সদস্যদের জমা ও বকেয়া","Member deposits and dues"],["নির্বাচিত তারিখের বর্তমান হার","Current rate (selected date)"],["নতুন মাসিক হার","New monthly rate"],["সদস্যের নাম","Member Name"],["সদস্য আইডি","Member ID"],["মোট জমা","Total Deposit"],["মোট বকেয়া","Total Due"],["পরিবর্তন সংরক্ষণ","Save Changes"],["শুধু সুপার অ্যাডমিন","Super Admin only"],["হার নির্ধারণ করা হয়নি","Rate not set"],["সর্বশেষ ৫০টি পরিবর্তন দেখুন","Show latest 50 changes"],["নিরীক্ষা বন্ধ করুন","Hide audit"],["পেমেন্টের ইতিহাস","Payment History"],["পেমেন্টের প্রমাণ","Payment Proof"],["ব্যক্তিগত বকেয়া","Personal Due"],["সদস্য তথ্য","Member Info"],["অপেক্ষমাণ প্রোফাইল পরিবর্তন","Pending profile changes"],["অপেক্ষমাণ ব্যক্তিগত পরিচয়পত্র","Pending private ID documents"],["অপেক্ষমাণ ওয়েবসাইট নিবন্ধন","Pending website signups"],["অপেক্ষমাণ গুগল ফর্ম নিবন্ধন","Pending Google Form registrations"]
+ ]
+};
 function localizePageUI(){
  const root=document.getElementById("pageContent");if(!root)return;
+ const phrases=uiPhraseTranslations[lang]||[];
  const pairs=uiTranslations[lang]||[];
+ const escapeRegExp=value=>value.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+ const translateValue=raw=>{
+  let value=String(raw??"");
+  for(const [from,to] of phrases){
+   const pattern=new RegExp("(?<![\\p{L}\\p{N}_])"+escapeRegExp(from)+"(?![\\p{L}\\p{N}_])","giu");
+   value=value.replace(pattern,to);
+  }
+  const trimmed=value.trim();
+  if(trimmed){
+   for(const [pattern,to] of pairs){
+    pattern.lastIndex=0;
+    const match=pattern.exec(trimmed);
+    if(match&&match.index===0&&match[0].length===trimmed.length){
+     const left=value.slice(0,value.indexOf(trimmed)),right=value.slice(value.indexOf(trimmed)+trimmed.length);
+     value=left+to+right;break;
+    }
+   }
+  }
+  return value;
+ };
  root.querySelectorAll("h1,h2,h3,label,button,a,summary,legend,figcaption,small,th,option,p,.lead,.muted,.empty,.notice,.success,.error,.pill").forEach(element=>{
   if(element.closest("[data-no-translate],.list-item,.notification-list,.person,.member-profile-summary,.member-profile-field"))return;
   const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT),nodes=[];
   while(walker.nextNode())nodes.push(walker.currentNode);
-  for(const node of nodes){let value=node.nodeValue;for(const [pattern,translation] of pairs)value=value.replace(pattern,translation);if(value!==node.nodeValue)node.nodeValue=value}
+  for(const node of nodes){const next=translateValue(node.nodeValue);if(next!==node.nodeValue)node.nodeValue=next}
  });
  root.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(input=>{
-  let value=input.placeholder;for(const [pattern,translation] of pairs)value=value.replace(pattern,translation);input.placeholder=value;
+  input.placeholder=translateValue(input.placeholder);
  });
 }
 let pageUiObserver=null;
