@@ -923,7 +923,41 @@ async function renderAdmin(){
  document.getElementById("rateForm").addEventListener("submit",async e=>{e.preventDefault();const d=new FormData(e.currentTarget),effective=d.get("effective_from");if(new Date(effective+"T00:00:00").getDate()!==1){toast("কার্যকর তারিখ মাসের ১ তারিখ হতে হবে।");return}const {error}=await supabase.rpc("set_member_contribution_rate",{p_member_id:rateSelect.value,p_amount:Number(d.get("amount")),p_effective_from:effective});if(error)toast(error.message);else{toast("মাসিক জমার হার সংরক্ষিত হয়েছে।");renderAdmin()}});
  const memberSelect=document.getElementById("transactionMember");
  members.forEach(m=>{const o=document.createElement("option");o.value=m.id;o.textContent=(m.member_no||"")+(m.member_no?" · ":"")+m.full_name;memberSelect.append(o)});
- document.getElementById("adminMembers").innerHTML='<table><thead><tr><th>Member ID</th><th>Name</th><th>Status</th><th>Monthly</th><th>Start</th><th>Login link</th></tr></thead><tbody>'+members.map(m=>'<tr><td>'+esc(m.member_no||"—")+'</td><td>'+esc(m.full_name)+'</td><td>'+esc(m.status)+'</td><td>'+esc(m.monthly_contribution?money(m.monthly_contribution):"৳2,000 (default)")+'</td><td>'+esc(m.contribution_start_date||"—")+'</td><td>'+((m.auth_user_id)?'<span class="pill">Linked</span>':'<span class="pill">Not linked</span>')+'</td></tr>').join("")+'</tbody></table>';
+ document.getElementById("adminMembers").innerHTML='<table><thead><tr><th>Member ID</th><th>Name</th><th>Status</th><th>Monthly</th><th>Start</th><th>Login link</th><th>Action</th></tr></thead><tbody>'+members.map(m=>'<tr><td>'+esc(m.member_no||"—")+'</td><td>'+esc(m.full_name)+'</td><td>'+esc(m.status)+'</td><td>'+esc(m.monthly_contribution?money(m.monthly_contribution):"৳2,000 (default)")+'</td><td>'+esc(m.contribution_start_date||"—")+'</td><td>'+((m.auth_user_id)?'<span class="pill">Linked</span>':'<span class="pill">Not linked</span>')+'</td><td><button type="button" class="danger" data-remove-member="'+esc(m.id)+'" data-member-no="'+esc(m.member_no||"")+'" data-member-name="'+esc(m.full_name||"")+'">Remove Member</button></td></tr>').join("")+'</tbody></table>';
+ document.querySelectorAll("[data-remove-member]").forEach(button=>button.addEventListener("click",async()=>{
+  const memberId=button.dataset.removeMember,memberNo=button.dataset.memberNo,memberName=button.dataset.memberName;
+  if(!memberId||!memberNo){toast("Member ID পাওয়া যায়নি; Remove বন্ধ রাখা হয়েছে।",true);return}
+  button.disabled=true;
+  try{
+   const previewResult=await supabase.functions.invoke("remove-member",{body:{action:"preview",member_id:memberId}});
+   if(previewResult.error||!previewResult.data?.success){
+    const blockers=previewResult.data?.blockers||[];
+    const detail=blockers.map(item=>item.message+" ("+item.count+")").join("\\n");
+    alert((previewResult.data?.error||"সদস্য মুছে ফেলা যাবে না।")+(detail?"\\n"+detail:""));
+    button.disabled=false;return;
+   }
+   const preview=previewResult.data;
+   const firstConfirm=confirm("প্রথম যাচাই — "+memberName+" ("+memberNo+")\\n\\nএই সদস্যের Login বন্ধ হবে এবং ব্যক্তিগত তথ্য, Member record ও ব্যক্তিগত Storage file স্থায়ীভাবে মুছে যাবে।\\n\\nমুছে ফেলার ফাইল: "+String(preview.file_count||0)+"টি\\nআর্থিক লেনদেন: ০\\n\\nআপনি কি এগোতে চান?");
+   if(!firstConfirm){button.disabled=false;return}
+   const typed=prompt("দ্বিতীয় যাচাই — নিশ্চিত করতে নিচের Member ID হুবহু লিখুন:\\n"+memberNo);
+   if(String(typed||"").trim()!==memberNo){toast("Member ID মেলেনি। Delete বাতিল হয়েছে।",true);button.disabled=false;return}
+   const result=await supabase.functions.invoke("remove-member",{body:{action:"remove",member_id:memberId,confirmation:typed}});
+   if(result.error||!result.data?.success){
+    toast(result.data?.error||result.error?.message||"Remove সম্পন্ন হয়নি।",true);
+    await renderAdmin();return;
+   }
+   toast(memberNo+" · "+memberName+" সম্পূর্ণভাবে Remove হয়েছে।");
+   await renderAdmin();
+  }catch(error){
+   console.error("Member removal failed",error);
+   toast(error.message||"Member remove failed.",true);
+   await renderAdmin();
+  }
+  finally{
+   const current=document.querySelector('[data-remove-member="'+CSS.escape(memberId)+'"]');
+   if(current)current.disabled=false;
+  }
+ }));
  const tx=txResult;
  const txBox=document.getElementById("adminTransactions");
  if(tx.error)txBox.innerHTML=empty(tx.error.message);
