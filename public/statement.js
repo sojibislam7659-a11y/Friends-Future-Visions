@@ -166,8 +166,8 @@ async function main() {
  sidebar?.querySelectorAll("a").forEach(link=>link.addEventListener("click",closeStatementMenu));
  document.getElementById("statementSidebarThemeToggle")?.addEventListener("click",setStatementTheme);
  document.getElementById("statementSidebarLanguageToggle")?.addEventListener("click",()=>{const next=(localStorage.getItem("ffv-lang")==="en"?"bn":"en");try{localStorage.setItem("ffv-lang",next)}catch{}location.reload()});
- document.getElementById("statementSidebarInstallBtn")?.addEventListener("click",async()=>{try{const result=await installPwa();if(!result.available)alert("এই browser-এ Install prompt পাওয়া যায়নি। Chrome menu থেকে Add to Home screen ব্যবহার করুন।");else if(result.outcome==="accepted")alert("App install শুরু হয়েছে।")}catch(error){alert(error.message||"Install prompt চালু করা যায়নি।")}});
- document.querySelectorAll("[data-export-action]").forEach(button=>button.addEventListener("click",async()=>{const action=button.dataset.exportAction;button.disabled=true;try{if(!confirm("সম্পূর্ণ Website Export-এ সদস্যদের ব্যক্তিগত তথ্য ও আর্থিক রেকর্ড থাকবে। ফাইলটি নিরাপদে রাখবেন। চালিয়ে যাবেন?"))return;const tools=await import("./export-tools.js");await tools.exportFullWebsite(supabase,action==="full-docx"?"docx":"xlsx");alert("Export file তৈরি হয়েছে। Download folder পরীক্ষা করুন।")}catch(error){alert("Export ব্যর্থ: "+(error.message||"Unknown error"))}finally{button.disabled=false}}));
+ document.getElementById("statementSidebarInstallBtn")?.addEventListener("click",async()=>{try{const result=await installPwa();if(!result.available)alert(statementLang==="bn"?"এই ব্রাউজারে অ্যাপ ইনস্টল করার প্রম্পট পাওয়া যায়নি। Chrome মেনু থেকে Add to Home screen ব্যবহার করুন।":"The install prompt is unavailable in this browser. Use Add to Home screen from the Chrome menu.");else if(result.outcome==="accepted")alert(statementLang==="bn"?"অ্যাপ ইনস্টল শুরু হয়েছে।":"App installation has started.")}catch(error){alert(error.message||"Install prompt চালু করা যায়নি।")}});
+ document.querySelectorAll("[data-export-action]").forEach(button=>button.addEventListener("click",async()=>{const action=button.dataset.exportAction;button.disabled=true;try{if(!confirm(statementLang==="bn"?"সম্পূর্ণ ওয়েবসাইট এক্সপোর্টে সদস্যদের ব্যক্তিগত তথ্য ও আর্থিক রেকর্ড থাকবে। ফাইলটি নিরাপদে রাখবেন। চালিয়ে যাবেন?":"The full website export contains members’ personal information and financial records. Store the file securely. Continue?"))return;const tools=await import("./export-tools.js");await tools.exportFullWebsite(supabase,action==="full-docx"?"docx":"xlsx");alert(statementLang==="bn"?"এক্সপোর্ট ফাইল তৈরি হয়েছে। ডাউনলোড ফোল্ডার পরীক্ষা করুন।":"Export file created. Check your Downloads folder.")}catch(error){alert((statementLang==="bn"?"এক্সপোর্ট ব্যর্থ: ":"Export failed: ")+(error.message||"Unknown error"))}finally{button.disabled=false}}));
  document.getElementById("statementLogoutBtn")?.addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();if(error)alert(error.message);else location.replace("login.html")});
  if (access.role === "super_admin") {
     for (const [id, format] of [["exportStatementXlsx", "xlsx"], ["exportStatementDocx", "docx"]]) {
@@ -181,7 +181,7 @@ async function main() {
           await tools.exportCurrentPage(format);
         } catch (error) {
           console.error(error);
-          alert("Statement export ব্যর্থ: " + (error.message || "Unknown error"));
+          alert((statementLang==="bn"?"বিবরণী এক্সপোর্ট ব্যর্থ: ":"Statement export failed: ")+(error.message||"Unknown error"));
         } finally {
           button.disabled = false;
           button.textContent = original;
@@ -192,7 +192,7 @@ async function main() {
   document.getElementById("downloadStatement").addEventListener("click", async () => {
     const button = document.getElementById("downloadStatement");
     button.disabled = true;
-    button.textContent = "PDF প্রস্তুত হচ্ছে…";
+    button.textContent = statementLang==="bn"?"PDF প্রস্তুত হচ্ছে…":"Preparing PDF…";
     try {
       if (document.fonts?.ready) await document.fonts.ready;
       window.print();
