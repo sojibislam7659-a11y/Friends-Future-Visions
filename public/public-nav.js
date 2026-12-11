@@ -16,12 +16,14 @@ function setupPublicTheme(){
  document.body.classList.toggle("dark-theme",dark);apply();
  button.addEventListener("click",()=>{const next=!document.body.classList.contains("dark-theme");document.body.classList.toggle("dark-theme",next);try{localStorage.setItem("ffv-theme",next?"dark":"light")}catch{}apply()});
  publicThemeButton=button;
+  if(!document.getElementById("rulesLanguageToggle")){
   const languageButton=document.createElement("button");
   languageButton.type="button";languageButton.id="publicLanguageToggle";languageButton.className="secondary language-toggle";
   languageButton.textContent=language==="bn"?"English":"বাংলা";
   languageButton.setAttribute("aria-label",t("ইংরেজি ভাষায় পরিবর্তন করুন","Switch to Bangla"));
   languageButton.addEventListener("click",()=>{language=language==="bn"?"en":"bn";try{localStorage.setItem("ffv-lang",language)}catch{}location.reload()});
   actions.insertBefore(languageButton,menu||null);
+  }
 }
 const svg=n=>'<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icon[n]+'</svg>';
 const item=(href,label,n)=>'<a href="'+href+'"'+(location.pathname.split("/").pop()===href?' class="active" aria-current="page"':'')+'>'+svg(n)+'<span>'+label+'</span></a>';
