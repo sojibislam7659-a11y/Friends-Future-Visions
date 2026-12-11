@@ -230,8 +230,10 @@ END;
 $function$;
 
 REVOKE ALL ON FUNCTION public.member_removal_preflight(uuid,uuid) FROM PUBLIC,anon,authenticated;
-REVOKE ALL ON FUNCTION public.member_removal_storage_objects(uuid,uuid) FROM PUBLIC,anon,authenticated;\nREVOKE ALL ON FUNCTION public.member_removal_deactivate(uuid,uuid) FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION public.member_removal_storage_objects(uuid,uuid) FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION public.member_removal_deactivate(uuid,uuid) FROM PUBLIC,anon,authenticated;
 REVOKE ALL ON FUNCTION public.member_removal_finalize(uuid,uuid,uuid) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.member_removal_preflight(uuid,uuid) TO service_role;
-GRANT EXECUTE ON FUNCTION public.member_removal_storage_objects(uuid,uuid) TO service_role;\nGRANT EXECUTE ON FUNCTION public.member_removal_deactivate(uuid,uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.member_removal_storage_objects(uuid,uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.member_removal_deactivate(uuid,uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.member_removal_finalize(uuid,uuid,uuid) TO service_role;
