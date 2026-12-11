@@ -10,8 +10,8 @@ const root=document.getElementById("app");
 const page=document.body.dataset.page||"dashboard";
 const money=n=>"৳"+Number(n||0).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const dateText=v=>v?new Date(v+"T00:00:00").toLocaleDateString("en-GB"):"—";
-const monthText=v=>v?new Date(v+"-01T00:00:00").toLocaleDateString("bn-BD",{month:"long",year:"numeric"}):"—";
+const dateText=v=>v?new Date(v+"T00:00:00").toLocaleDateString(lang==="bn"?"bn-BD":"en-GB"):"—";
+const monthText=v?new Date(v+"-01T00:00:00").toLocaleDateString(lang==="bn"?"bn-BD":"en-GB",{month:"long",year:"numeric"}):"—";
 function contributionLedgerTotal(rows, activeMemberIds){
  const reversedIds=new Set(rows.map(row=>row.reversal_of_id).filter(Boolean));
  return rows.reduce((sum,row)=>{
