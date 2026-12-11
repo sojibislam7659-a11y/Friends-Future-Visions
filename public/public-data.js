@@ -2,6 +2,20 @@ import "./password-visibility.js";
 import { supabase, supabaseReady } from "./supabase-client.js";
 
 const root = document.getElementById("publicData");
+let language="bn";try{language=localStorage.getItem("ffv-lang")==="en"?"en":"bn"}catch{}
+const dataLabels={
+ bn:{"Member Contribution Matrix":"সদস্যদের জমার তালিকা","Accounting year":"হিসাবের বছর","Duplicate entry · review":"একাধিক জমা · যাচাই করুন","Manual entry":"ম্যানুয়াল এন্ট্রি","Name":"নাম","Monthly contribution":"মাসিক জমা","TOTAL":"মোট","Total":"মোট","No.":"নং","Contribution Charts":"জমার চার্ট","See Charts":"চার্ট দেখুন","Hide Charts":"চার্ট লুকান","Monthly contribution · Column":"মাসিক জমা · স্তম্ভচিত্র","Monthly trend · Line":"মাসিক প্রবণতা · রেখাচিত্র","Member share · Pie":"সদস্যভিত্তিক অংশ · বৃত্তচিত্র","Confirm & Save":"নিশ্চিত করে সংরক্ষণ","Amount":"টাকার পরিমাণ","Actual payment date":"প্রকৃত জমার তারিখ","Super Admin":"সুপার অ্যাডমিন","Checkbox":"নির্বাচন ঘর","Contribution Matrix":"সদস্যদের জমার তালিকা"},
+ en:{"সদস্যদের জমার তালিকা":"Member contribution matrix","হিসাবের বছর":"Accounting year","একাধিক জমা · যাচাই করুন":"Duplicate entry · review","ম্যানুয়াল এন্ট্রি":"Manual entry","নাম":"Name","মাসিক জমা":"Monthly contribution","মোট":"Total","নং":"No.","জমার চার্ট":"Contribution charts","চার্ট দেখুন":"See charts","চার্ট লুকান":"Hide charts","মাসিক জমা · স্তম্ভচিত্র":"Monthly contributions · Column","মাসিক প্রবণতা · রেখাচিত্র":"Monthly trend · Line","সদস্যভিত্তিক অংশ · বৃত্তচিত্র":"Member share · Pie","নিশ্চিত করে সংরক্ষণ":"Confirm & Save","টাকার পরিমাণ":"Amount","প্রকৃত জমার তারিখ":"Actual payment date","সুপার অ্যাডমিন":"Super Admin","নির্বাচন ঘর":"Checkbox"}
+};
+function localizeDataPage(){
+ const dict=dataLabels[language]||{};
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];
+ while(walker.nextNode())nodes.push(walker.currentNode);
+ for(const node of nodes){const value=node.nodeValue.trim();if(dict[value])node.nodeValue=node.nodeValue.replace(value,dict[value]);}
+ root.querySelectorAll("input[placeholder],input[aria-label]").forEach(input=>{const value=input.placeholder;if(dict[value])input.placeholder=dict[value];const label=input.getAttribute("aria-label");if(label&&dict[label])input.setAttribute("aria-label",dict[label]);});
+}
+if(root){new MutationObserver(localizeDataPage).observe(root,{childList:true,subtree:true,characterData:true});}
+
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = value => "৳" + Number(value || 0).toLocaleString("en-BD", { maximumFractionDigits: 2 });
 const empty = message => '<div class="empty">' + esc(message) + '</div>';
