@@ -89,10 +89,17 @@ Deno.serve(async (req: Request) => {
   for (const doc of documents || []) addPath("member-private-documents", doc.storage_path);
 
   if (member.auth_user_id) {
-    const { data: ownedObjects, error: ownedError } = await admin.schema("storage").from("objects")
-      .select("bucket_id,name").eq("owner_id", member.auth_user_id);
-    if (ownedError) return json({ error: "Could not inspect owned Storage objects: " + ownedError.message }, 500);
-    for (const object of ownedObjects || []) addPath(object.bucket_id, object.name);
+    let offset = 0;
+    const pageSize = 1000;
+    while (true) {
+      const { data: ownedObjects, error: ownedError } = await admin.rpc("member_removal_storage_objects", {
+        p_member_id: memberId, p_actor_id: actorId
+      }).range(offset, offset + pageSize - 1);
+      if (ownedError) return json({ error: "Could not inspect owned Storage objects: " + ownedError.message }, 500);
+      for (const object of ownedObjects || []) addPath(object.bucket_id, object.name);
+      if (!ownedObjects || ownedObjects.length < pageSize) break;
+      offset += pageSize;
+    }
   }
   const fileCount = [...pathsByBucket.values()].reduce((sum, paths) => sum + paths.size, 0);
 
