@@ -21,7 +21,23 @@ function renderLanguage(){
  document.getElementById("languageToggle").setAttribute("aria-label",lang==="bn"?"Switch language to English":"বাংলা ভাষায় পরিবর্তন করুন");
  document.getElementById("languageToggle").title=lang==="bn"?"Switch language to English":"বাংলা ভাষায় পরিবর্তন করুন";
  document.querySelectorAll("#resetPanel [data-i18n]").forEach(node=>{node.textContent=tr(node.dataset.i18n)});
- document.title=lang==="bn"?"সদস্য লগইন | Friends Future Vision Forever":"Member Login | Friends Future Vision Forever";
+ const required=document.getElementById("mandatoryPasswordPanel");
+  if(required){
+   required.querySelector("h1").textContent=bilingual("প্রথম লগইনে নতুন পাসওয়ার্ড সেট করুন","Set a new password on first sign-in");
+   required.querySelector("p").textContent=bilingual("সুপার অ্যাডমিন দেওয়া অস্থায়ী পাসওয়ার্ডের বদলে নিজের নতুন পাসওয়ার্ড সেট করুন।","Replace the temporary password provided by the Super Admin with your own password.");
+   required.querySelector('label[for="requiredNewPassword"]').textContent=bilingual("নতুন পাসওয়ার্ড (কমপক্ষে ১২ অক্ষর)","New password (at least 12 characters)");
+   required.querySelector('label[for="requiredConfirmPassword"]').textContent=bilingual("নতুন পাসওয়ার্ড আবার লিখুন","Re-enter new password");
+   document.getElementById("requiredPasswordButton").textContent=bilingual("পাসওয়ার্ড পরিবর্তন করুন","Change password");
+  }
+  const mfa=document.getElementById("superAdminMfaPanel");
+  if(mfa){
+   mfa.querySelector("h1").textContent=bilingual("সুপার অ্যাডমিন নিরাপত্তা যাচাই","Super Admin security verification");
+   mfa.querySelector('label[for="mfaCode"]').textContent=bilingual("অথেনটিকেটরের ৬ সংখ্যার কোড","6-digit authenticator code");
+   document.getElementById("mfaVerifyButton").textContent=bilingual("যাচাই করে প্রবেশ করুন","Verify and sign in");
+   mfa.querySelector(".small").textContent=bilingual("এই QR কোড বা গোপন চাবি কাউকে দেবেন না। সম্ভব হলে নিজের দ্বিতীয় নিরাপদ ডিভাইসেও সংরক্ষণ করুন।","Do not share this QR code or secret key. If possible, store it on a second secure device.");
+   document.getElementById("mfaSignOut").textContent=bilingual("লগআউট","Sign out");
+  }
+  document.title=lang==="bn"?"সদস্য লগইন | Friends Future Vision Forever":"Member Login | Friends Future Vision Forever";
 }
 document.getElementById("languageToggle").addEventListener("click",()=>{lang=lang==="bn"?"en":"bn";renderLanguage();if(msg.style.display==="block")msg.textContent=msg.dataset.messageKey?tr(msg.dataset.messageKey):msg.textContent});
 function showKey(key){msg.dataset.messageKey=key;show(key)}
