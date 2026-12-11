@@ -743,14 +743,14 @@ async function loadProofMonth(month,allProofs){
      card.append(image,details,cropButton);scanPreview.append(card);
     }
     preparedFiles=originals.map(file=>scanned.get(file)||file);
-    scanStatus.textContent="Preview ready · "+scanned.size+" image(s) processed. Upload করলে এই enhanced files সংরক্ষিত হবে।";
+    scanStatus.textContent=t("প্রিভিউ প্রস্তুত · "+scanned.size+"টি ছবি প্রক্রিয়াকরণ হয়েছে। আপলোড করলে উন্নত করা ছবিগুলো সংরক্ষিত হবে।","Preview ready · "+scanned.size+" images processed. The enhanced images will be saved when uploaded.");
    }catch(error){
-    console.error("Document scanner failed",error);preparedFiles=null;clearScanPreview();scanStatus.textContent="Scan করা যায়নি: "+(error.message||"Unknown error");toast("Scanner কাজ করেনি। Original files এখনো অপরিবর্তিত আছে।",true);
+    console.error("Document scanner failed",error);preparedFiles=null;clearScanPreview();scanStatus.textContent=t("স্ক্যান করা যায়নি: ","Scan failed: ")+(error.message||"Unknown error");toast(t("স্ক্যানার কাজ করেনি। মূল ফাইলগুলো অপরিবর্তিত আছে।","The scanner failed. Original files remain unchanged."),true);
    }finally{scanButton.disabled=false}
   });
   drop.addEventListener("dragover",event=>{event.preventDefault();drop.classList.add("dragover")});
   drop.addEventListener("dragleave",()=>drop.classList.remove("dragover"));
-  drop.addEventListener("drop",event=>{event.preventDefault();drop.classList.remove("dragover");if(event.dataTransfer?.files?.length){input.files=event.dataTransfer.files;drop.dataset.selected=event.dataTransfer.files.length+" file(s) selected";input.dispatchEvent(new Event("change",{bubbles:true}))}});
+  drop.addEventListener("drop",event=>{event.preventDefault();drop.classList.remove("dragover");if(event.dataTransfer?.files?.length){input.files=event.dataTransfer.files;drop.dataset.selected=t(event.dataTransfer.files.length+"টি ফাইল নির্বাচন করা হয়েছে.",event.dataTransfer.files.length+" file(s) selected");input.dispatchEvent(new Event("change",{bubbles:true}))}});
   input.addEventListener("change",()=>{drop.dataset.selected=input.files.length?input.files.length+" file(s) selected":""});
   form.addEventListener("submit",async event=>{
    event.preventDefault();const files=Array.from(input.files||[]);
@@ -775,7 +775,7 @@ async function loadProofMonth(month,allProofs){
     }catch(scannerError){
      console.warn("Automatic scanner unavailable; compressing images only",scannerError);
      uploadFiles=await Promise.all(files.map(file=>file.type.startsWith("image/")?optimizeImageFile(file,"document"):file));
-     scanStatus.textContent="Scanner পাওয়া যায়নি; ছবি compress করে upload হবে।";
+     scanStatus.textContent=t("স্ক্যানার পাওয়া যায়নি; ছবি সংকুচিত করে আপলোড হবে।","Scanner unavailable; images will be compressed before upload.");
     }
    }
    uploadFiles=await Promise.all(uploadFiles.map(file=>file.type.startsWith("image/")?optimizeImageFile(file,"document"):file));
@@ -783,7 +783,7 @@ async function loadProofMonth(month,allProofs){
    if(invalidProcessed){button.disabled=false;toast("প্রসেস করা ফাইলের ধরন বা সাইজ গ্রহণযোগ্য নয়: "+invalidProcessed.name,true);return}
    let success=0;
    for(const file of uploadFiles){
-    status.textContent=(success+1)+" / "+uploadFiles.length+" uploading…";
+    status.textContent=t((success+1)+" / "+uploadFiles.length+"টি আপলোড হচ্ছে…",(success+1)+" / "+uploadFiles.length+" uploading…");
     const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-80),path=month+"/"+crypto.randomUUID()+"-"+safeName;
     const {error:upError}=await supabase.storage.from("committee-proofs").upload(path,file,{upsert:false,contentType:file.type});
     if(upError){toast(file.name+": "+upError.message,true);continue}
@@ -791,9 +791,9 @@ async function loadProofMonth(month,allProofs){
     if(rowError){await supabase.storage.from("committee-proofs").remove([path]);toast(file.name+": "+rowError.message,true);continue}
     success++;
    }
-   status.textContent=success+" / "+uploadFiles.length+" uploaded";
+   status.textContent=t(success+" / "+uploadFiles.length+"টি আপলোড হয়েছে।",success+" / "+uploadFiles.length+" uploaded");
    preparedFiles=null;clearScanPreview();
-   toast(success+"টি ফাইল আপলোড হয়েছে।");await renderProofs();[...document.querySelectorAll("[data-proof-month]")].find(button=>button.dataset.proofMonth===month)?.click();
+   toast(t(success+"টি ফাইল আপলোড হয়েছে।",success+" file(s) uploaded."));await renderProofs();[...document.querySelectorAll("[data-proof-month]")].find(button=>button.dataset.proofMonth===month)?.click();
   });
  }
 }async function renderPayment(){
