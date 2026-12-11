@@ -137,10 +137,10 @@ async function load() {
       ));
       if (!confirmed) return;
       button.disabled = true;
-      const { error: rowError } = await supabase.from("committee_documents")
-        .delete().eq("id", pageId).eq("doc_type", "deed").eq("is_current", true);
-      if (rowError) {
-        alert(tr("পৃষ্ঠা মুছতে পারেনি: ", "Could not delete page: ") + rowError.message);
+      const { data: deletedRows, error: rowError } = await supabase.from("committee_documents")
+        .delete().eq("id", pageId).eq("doc_type", "deed").eq("is_current", true).select("id");
+      if (rowError || deletedRows?.length !== 1) {
+        alert(tr("পৃষ্ঠা মুছতে পারেনি: ", "Could not delete page: ") + (rowError?.message || "Delete could not be verified."));
         button.disabled = false;
         return;
       }
@@ -205,6 +205,7 @@ async function load() {
         if (uploadError) throw uploadError;
         uploadedPaths.push(path);
         records.push({
+          id: crypto.randomUUID(),
           doc_type: "deed",
           title: "Rules page " + (nextOrder + index),
           storage_path: path,
@@ -217,10 +218,10 @@ async function load() {
         status.textContent = tr("আপলোড হচ্ছে… ", "Uploading… ") + (index + 1) + "/" + files.length;
       }
 
+      insertedIds = records.map(record => record.id);
       const { data: inserted, error: insertError } = await supabase
         .from("committee_documents").insert(records).select("id");
       if (insertError) throw insertError;
-      insertedIds = (inserted || []).map(row => row.id);
       if (insertedIds.length !== files.length) throw new Error("Not all page records were created.");
 
       status.textContent = tr("নতুন পৃষ্ঠাগুলো যোগ হয়েছে।", "New pages added.");
