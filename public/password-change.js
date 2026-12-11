@@ -76,8 +76,9 @@ async function initialize() {
     return;
   }
 
-  // Atomically claim the one-time prompt before displaying it. This prevents
-  // another tab/device from showing the same prompt after the first claim.
+  // Check eligibility without marking the prompt as seen. The seen timestamp
+  // is written only after the member explicitly skips or successfully changes
+  // the password, so closing the page cannot silently suppress the prompt.
   const { data: claimed, error: claimError } = await supabase.rpc("claim_first_login_password_prompt");
   if (claimError) {
     showMessage("claim");
