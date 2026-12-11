@@ -126,6 +126,30 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.member_removal_storage_objects(
+  p_member_id uuid,
+  p_actor_id uuid
+)
+RETURNS TABLE(bucket_id text, name text)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+DECLARE
+  v_auth_id uuid;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.profiles WHERE id=p_actor_id AND role='super_admin') THEN
+    RAISE EXCEPTION 'Super Admin permission required' USING ERRCODE='42501';
+  END IF;
+  SELECT auth_user_id INTO v_auth_id FROM public.members WHERE id=p_member_id;
+  IF v_auth_id IS NULL THEN RETURN; END IF;
+  RETURN QUERY
+    SELECT o.bucket_id::text, o.name::text
+    FROM storage.objects o
+    WHERE o.owner_id=v_auth_id::text;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.member_removal_deactivate(
   p_member_id uuid,
   p_actor_id uuid
@@ -206,8 +230,8 @@ END;
 $function$;
 
 REVOKE ALL ON FUNCTION public.member_removal_preflight(uuid,uuid) FROM PUBLIC,anon,authenticated;
-REVOKE ALL ON FUNCTION public.member_removal_deactivate(uuid,uuid) FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION public.member_removal_storage_objects(uuid,uuid) FROM PUBLIC,anon,authenticated;\nREVOKE ALL ON FUNCTION public.member_removal_deactivate(uuid,uuid) FROM PUBLIC,anon,authenticated;
 REVOKE ALL ON FUNCTION public.member_removal_finalize(uuid,uuid,uuid) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.member_removal_preflight(uuid,uuid) TO service_role;
-GRANT EXECUTE ON FUNCTION public.member_removal_deactivate(uuid,uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.member_removal_storage_objects(uuid,uuid) TO service_role;\nGRANT EXECUTE ON FUNCTION public.member_removal_deactivate(uuid,uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.member_removal_finalize(uuid,uuid,uuid) TO service_role;
