@@ -34,7 +34,7 @@ function renderLanguage(){
    mfa.querySelector("h1").textContent=bilingual("সুপার অ্যাডমিন নিরাপত্তা যাচাই","Super Admin security verification");
    mfa.querySelector('label[for="mfaCode"]').textContent=bilingual("অথেনটিকেটরের ৬ সংখ্যার কোড","6-digit authenticator code");
    document.getElementById("mfaVerifyButton").textContent=bilingual("যাচাই করে প্রবেশ করুন","Verify and sign in");
-   mfa.querySelector(".small").textContent=bilingual("এই QR কোড বা গোপন চাবি কাউকে দেবেন না। সম্ভব হলে নিজের দ্বিতীয় নিরাপদ ডিভাইসেও সংরক্ষণ করুন।","Do not share this QR code or secret key. If possible, store it on a second secure device.");
+   mfa.querySelectorAll(".small").item(mfa.querySelectorAll(".small").length-1).textContent=bilingual("এই QR কোড বা গোপন চাবি কাউকে দেবেন না। সম্ভব হলে নিজের দ্বিতীয় নিরাপদ ডিভাইসেও সংরক্ষণ করুন।","Do not share this QR code or secret key. If possible, store it on a second secure device.");
    document.getElementById("mfaSignOut").textContent=bilingual("লগআউট","Sign out");
   }
   document.title=lang==="bn"?"সদস্য লগইন | Friends Future Vision Forever":"Member Login | Friends Future Vision Forever";
