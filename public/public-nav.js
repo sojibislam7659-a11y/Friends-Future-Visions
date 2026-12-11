@@ -11,7 +11,7 @@ function setupPublicTheme(){
  if(!actions||document.getElementById("publicThemeToggle"))return;
  const button=document.createElement("button");
  button.type="button";button.id="publicThemeToggle";button.className="secondary theme-toggle public-theme-toggle";
- const apply=()=>{const dark=document.body.classList.contains("dark-theme");button.textContent=dark?"☀ Light":"☾ Dark";button.setAttribute("aria-pressed",String(dark))};
+ const apply=()=>{const dark=document.body.classList.contains("dark-theme");button.textContent=dark?t("☀ লাইট","☀ Light"):t("☾ ডার্ক","☾ Dark");button.setAttribute("aria-pressed",String(dark))};
  let dark=false;try{dark=localStorage.getItem("ffv-theme")==="dark"}catch{}
  document.body.classList.toggle("dark-theme",dark);apply();
  button.addEventListener("click",()=>{const next=!document.body.classList.contains("dark-theme");document.body.classList.toggle("dark-theme",next);try{localStorage.setItem("ffv-theme",next?"dark":"light")}catch{}apply()});
@@ -104,7 +104,7 @@ function showPublicNavigation(){
  addPublicMobileNav(false);
  menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-controls","siteNav");
  buildPublicDrawer(false,"public","Friends Future Vision Forever");
- login.hidden=false;bell.hidden=true;
+ login.hidden=false;login.textContent=t("লগইন","Login");bell.hidden=true;\n if(menu?.lastChild?.nodeType===3)menu.lastChild.nodeValue=language==="bn"?" মেনু":" MENU";
  document.body.classList.remove("auth-pending");
  if(["data","rules"].includes(document.body.dataset.page||""))loadPublicTicker();
 }
@@ -137,7 +137,7 @@ async function init(){
  addPublicMobileNav(true);
  menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-controls","siteNav");
  buildPublicDrawer(true,role,displayName);
- login.hidden=true;bell.hidden=false;
+ login.hidden=true;bell.hidden=false;\n if(menu?.lastChild?.nodeType===3)menu.lastChild.nodeValue=language==="bn"?" মেনু":" MENU";
 
  const {count}=await supabase.from("notifications").select("id",{count:"exact",head:true}).eq("user_id",session.user.id).is("read_at",null);
  const badge=document.getElementById("siteUnread");if(count>0){badge.textContent=count>99?"99+":String(count);badge.hidden=false}
