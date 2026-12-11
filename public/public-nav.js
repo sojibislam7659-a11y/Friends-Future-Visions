@@ -30,11 +30,11 @@ function addPublicMobileNav(isAuthenticated){
  const current=location.pathname.split("/").pop()||"index.html";
  const mobileNav=document.createElement("nav");
  mobileNav.className="mobile-bottom-nav public-mobile-nav";
- mobileNav.setAttribute("aria-label","Quick navigation");
+ mobileNav.setAttribute("aria-label",t("দ্রুত নেভিগেশন","Quick navigation"));
  const link=(href,label,name)=>'<a href="'+href+'"'+(current===href?' class="active" aria-current="page"':'')+'>'+svg(name)+'<span>'+label+'</span></a>';
  mobileNav.innerHTML=link(isAuthenticated?"dashboard.html":"index.html","Home","home")+
   link("member-info.html","Members","members")+link("rules.html","Rules","rules")+link("data.html","Data","data")+
-  '<button type="button" class="public-more-button" aria-label="More">'+svg("menu")+'<span>More</span></button>';
+  '<button type="button" class="public-more-button" aria-label="'+t("আরও","More")+'">'+svg("menu")+'<span>'+t("আরও","More")+'</span></button>';
  const more=mobileNav.querySelector(".public-more-button");
  more.addEventListener("click",()=>menu.click());
  document.querySelector(".shell")?.append(mobileNav);
