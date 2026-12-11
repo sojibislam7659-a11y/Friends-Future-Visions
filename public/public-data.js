@@ -2,6 +2,22 @@ import "./password-visibility.js";
 import { supabase, supabaseReady } from "./supabase-client.js";
 
 const root = document.getElementById("publicData");
+let language="bn";try{language=localStorage.getItem("ffv-lang")==="en"?"en":"bn"}catch{}
+const tr=(bn,en)=>language==="bn"?bn:en;
+document.documentElement.lang=language;
+const dataLabels={
+ bn:{"Member Contribution Matrix":"সদস্যদের জমার তালিকা","Accounting year":"হিসাবের বছর","Duplicate entry · review":"একাধিক জমা · যাচাই করুন","Manual entry":"ম্যানুয়াল এন্ট্রি","Name":"নাম","Monthly contribution":"মাসিক জমা","TOTAL":"মোট","Total":"মোট","No.":"নং","Contribution Charts":"জমার চার্ট","See Charts":"চার্ট দেখুন","Hide Charts":"চার্ট লুকান","Monthly contribution · Column":"মাসিক জমা · স্তম্ভচিত্র","Monthly trend · Line":"মাসিক প্রবণতা · রেখাচিত্র","Member share · Pie":"সদস্যভিত্তিক অংশ · বৃত্তচিত্র","Confirm & Save":"নিশ্চিত করে সংরক্ষণ","Amount":"টাকার পরিমাণ","Actual payment date":"প্রকৃত জমার তারিখ","Super Admin":"সুপার অ্যাডমিন","Checkbox":"নির্বাচন ঘর","Contribution Matrix":"সদস্যদের জমার তালিকা","প্রতি মাসে সদস্যের জমা Checkbox দিয়ে নির্বাচন করুন। Amount পরিবর্তন করা যাবে; সব পরিবর্তন Confirm & Save করলে সংরক্ষিত হবে।":"প্রতি মাসে সদস্যের জমা নির্বাচন করুন। টাকার পরিমাণ পরিবর্তন করা যাবে; সব পরিবর্তন নিশ্চিত করে সংরক্ষণ করলে কার্যকর হবে।","মাসিক হার নির্ধারিত থাকলে সেটি আসবে; হার না থাকলে Checkbox টিক দিলে ডিফল্ট ৳2,000 হবে। Amount ও Actual Payment Date দুটোই Super Admin পরিবর্তন করতে পারবেন। কলামের Month হলো হিসাবের মাস; Date হলো টাকা বাস্তবে পাওয়ার দিন—দুটি আলাদা মাসও হতে পারে। Weekday স্বয়ংক্রিয়ভাবে দেখাবে।":"মাসিক হার নির্ধারিত থাকলে সেটি আসবে; হার না থাকলে নির্বাচন করলে ডিফল্ট ৳২,০০০ হবে। টাকার পরিমাণ ও প্রকৃত জমার তারিখ শুধু সুপার অ্যাডমিন পরিবর্তন করতে পারবেন। কলামের মাস হলো হিসাবের মাস; তারিখ হলো টাকা পাওয়ার দিন। দুটি আলাদা মাসও হতে পারে। বার স্বয়ংক্রিয়ভাবে দেখাবে।","হিসাব মিলছে না — Super Admin যাচাই করুন":"হিসাব মিলছে না — সুপার অ্যাডমিন যাচাই করুন","Active member ledger ও DATA Matrix-এর মধ্যে":"সক্রিয় সদস্যদের হিসাবের খতিয়ান ও জমার তালিকার মধ্যে","Ledger-এ বেশি":"খতিয়ানে বেশি","DATA Matrix-এ বেশি":"জমার তালিকায় বেশি","Save করার আগে সংশ্লিষ্ট লেনদেন ও মাসের হিসাব মিলিয়ে নিন।":"সংরক্ষণের আগে সংশ্লিষ্ট লেনদেন ও মাসের হিসাব মিলিয়ে নিন।"},
+ en:{"সদস্যদের জমার তালিকা":"Member contribution matrix","হিসাবের বছর":"Accounting year","একাধিক জমা · যাচাই করুন":"Duplicate entry · review","ম্যানুয়াল এন্ট্রি":"Manual entry","নাম":"Name","মাসিক জমা":"Monthly contribution","মোট":"Total","নং":"No.","জমার চার্ট":"Contribution charts","চার্ট দেখুন":"See charts","চার্ট লুকান":"Hide charts","মাসিক জমা · স্তম্ভচিত্র":"Monthly contributions · Column","মাসিক প্রবণতা · রেখাচিত্র":"Monthly trend · Line","সদস্যভিত্তিক অংশ · বৃত্তচিত্র":"Member share · Pie","নিশ্চিত করে সংরক্ষণ":"Confirm & Save","টাকার পরিমাণ":"Amount","প্রকৃত জমার তারিখ":"Actual payment date","সুপার অ্যাডমিন":"Super Admin","নির্বাচন ঘর":"Checkbox","সমিতির সামগ্রিক আর্থিক তথ্য":"Committee financial overview","এখানে শুধু সমিতির মোট হিসাব দেখানো হয়। সদস্যভিত্তিক জমা, বকেয়া ও ব্যক্তিগত তথ্য প্রকাশ করা হয় না।":"Only committee-wide totals are shown here. Individual member deposits, dues and personal information are not displayed.","এখনো কোনো আর্থিক লেনদেন রেকর্ড করা হয়নি। হিসাব যোগ হলে এখানে আপডেট দেখা যাবে।":"No financial transactions have been recorded yet. This page will update when entries are added.","সাম্প্রতিক মাসের সারাংশ":"Recent monthly summary","এখনো মাসভিত্তিক আর্থিক তথ্য নেই।":"No monthly financial data is available yet.","এখানে সব সক্রিয় সদস্যের মাসভিত্তিক জমা দেখা যাবে। আপনি শুধু দেখতে পারবেন; পরিবর্তন করতে পারবেন না।":"Monthly deposits for all active members are shown here. You have view-only access.","প্রতি মাসে সদস্যের জমা Checkbox দিয়ে নির্বাচন করুন। Amount পরিবর্তন করা যাবে; সব পরিবর্তন Confirm & Save করলে সংরক্ষিত হবে।":"Select a member’s deposit for each month. Amounts can be edited; confirm and save to apply all changes.","মাসিক হার নির্ধারিত থাকলে সেটি আসবে; হার না থাকলে Checkbox টিক দিলে ডিফল্ট ৳2,000 হবে। Amount ও Actual Payment Date দুটোই Super Admin পরিবর্তন করতে পারবেন। কলামের Month হলো হিসাবের মাস; Date হলো টাকা বাস্তবে পাওয়ার দিন—দুটি আলাদা মাসও হতে পারে। Weekday স্বয়ংক্রিয়ভাবে দেখাবে।":"The configured monthly rate is used; if none is set, selecting a deposit applies the ৳2,000 default. Only the Super Admin can edit the amount and actual payment date. The column month is the accounting month; the date is when money was received. They may differ. Weekday is calculated automatically.","হিসাব মিলছে না — Super Admin যাচাই করুন":"Financial reconciliation issue — Super Admin review required","Active member ledger ও DATA Matrix-এর মধ্যে":"Between the active-member ledger and the DATA matrix","Ledger-এ বেশি":"Higher in the ledger","DATA Matrix-এ বেশি":"Higher in the DATA matrix","Save করার আগে সংশ্লিষ্ট লেনদেন ও মাসের হিসাব মিলিয়ে নিন।":"Reconcile the related transactions and monthly entries before saving."}
+};
+function localizeDataPage(){
+ const dict=dataLabels[language]||{};
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];
+ while(walker.nextNode())nodes.push(walker.currentNode);
+ for(const node of nodes){const value=node.nodeValue.trim();if(dict[value])node.nodeValue=node.nodeValue.replace(value,dict[value]);}
+ root.querySelectorAll("input[placeholder],input[aria-label]").forEach(input=>{const value=input.placeholder;if(dict[value])input.placeholder=dict[value];const label=input.getAttribute("aria-label");if(label&&dict[label])input.setAttribute("aria-label",dict[label]);});
+}
+if(root){new MutationObserver(localizeDataPage).observe(root,{childList:true,subtree:true,characterData:true});}
+
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = value => "৳" + Number(value || 0).toLocaleString("en-BD", { maximumFractionDigits: 2 });
 const empty = message => '<div class="empty">' + esc(message) + '</div>';
@@ -14,8 +30,8 @@ const monthList = () => {
   }
   return result;
 };
-const monthName = key => new Date(key + "-01T00:00:00").toLocaleDateString("en-GB", { month: "short" });
-const paidDateLabel = value => { if (!value) return ""; const d = new Date(value + "T00:00:00"); return d.getDate() + " " + d.toLocaleDateString("en-US", { weekday: "short" }); };
+const monthName = key => new Date(key + "-01T00:00:00").toLocaleDateString(language==="bn"?"bn-BD":"en-GB", { month: "short" });
+const paidDateLabel = value => { if (!value) return ""; const d = new Date(value + "T00:00:00"); return d.getDate() + " " + d.toLocaleDateString(language==="bn"?"bn-BD":"en-US", { weekday: "short" }); };
 const contributionRateForMonth = (member, monthKey) => {
   const [year, month] = monthKey.split("-").map(Number);
   const monthStart = monthKey + "-01";
@@ -40,7 +56,7 @@ const dateTime = value => {
     timeZone: "Asia/Dhaka", day: "2-digit", month: "2-digit", year: "2-digit",
     hour: "2-digit", minute: "2-digit", hour12: true
   }).formatToParts(new Date(value)).map(part => [part.type, part.value]));
-  return parts.day + "." + parts.month + "." + parts.year + " at " + parts.hour + "." + parts.minute + parts.dayPeriod.toLowerCase();
+  return parts.day + "." + parts.month + "." + parts.year + tr(" তারিখে "," at ") + parts.hour + "." + parts.minute + parts.dayPeriod.toLowerCase();
 };
 
 function toast(message, isError = false) {
@@ -153,7 +169,7 @@ async function loadMatrix() {
     const ledgerTotal = contributionLedgerTotal(ledgerRows || [], activeMemberIds);
     const difference = ledgerTotal - matrixTotal;
     if (Math.abs(difference) > 0.01) {
-      reconciliationNotice = '<div class="error" role="alert"><strong>হিসাব মিলছে না — Super Admin যাচাই করুন</strong><p>Active member ledger ও DATA Matrix-এর মধ্যে ' + money(Math.abs(difference)) + ' পার্থক্য আছে। ' + (difference > 0 ? 'Ledger-এ বেশি' : 'DATA Matrix-এ বেশি') + '। Save করার আগে সংশ্লিষ্ট লেনদেন ও মাসের হিসাব মিলিয়ে নিন।</p></div>';
+      reconciliationNotice = '<div class="error" role="alert"><strong>'+tr("হিসাব মিলছে না — সুপার অ্যাডমিন যাচাই করুন","Financial reconciliation mismatch — Super Admin review required")+'</strong><p>'+tr("সক্রিয় সদস্যদের হিসাবের খতিয়ান ও জমার তালিকার মধ্যে ","Between the active member ledger and DATA matrix, ")+money(Math.abs(difference))+tr(" পার্থক্য আছে। "," difference found. ")+(difference > 0 ? tr("খতিয়ানে বেশি","Higher in the ledger") : tr("জমার তালিকায় বেশি","Higher in the DATA matrix"))+tr("। সংরক্ষণের আগে সংশ্লিষ্ট লেনদেন ও মাসের হিসাব মিলিয়ে নিন।",". Reconcile the related transactions and monthly totals before saving.")+'</p></div>';
     }
   }
   if (!members.length) { root.innerHTML = "<h1>Member Contribution Matrix</h1>" + empty("এখনো কোনো Active Member পাওয়া যায়নি।"); return; }
@@ -241,14 +257,14 @@ async function loadMatrix() {
       input.disabled = false;
       if (error) {
         input.value = savedValue;
-        toast("Name save হয়নি: " + error.message, true);
+        toast(tr("নাম সংরক্ষণ হয়নি: ","Name could not be saved: ")+error.message,true);
         return;
       }
       savedValue = value;
       const member = members.find(item => item.id === input.dataset.member);
       if (member) member.display_name = value;
       input.value = value;
-      toast("Display name saved.");
+      toast(tr("প্রদর্শিত নাম সংরক্ষিত হয়েছে।","Display name saved."));
     };
     input.addEventListener("blur", saveDisplayName);
     input.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); input.blur(); } });
@@ -261,7 +277,7 @@ async function loadMatrix() {
       const dayInput = root.querySelector('.matrix-day[data-member="' + input.dataset.member + '"][data-month="' + input.dataset.month + '"]');
       return amount !== savedAmount || (amount > 0 && dayInput && dayInput.value !== (input.dataset.savedDate || ""));
     });
-    if (hasUnsavedChanges && !window.confirm("এই বছরের কিছু জমার তথ্য Save হয়নি। Save না করে অন্য বছর খুলবেন?")) {
+    if (hasUnsavedChanges && !window.confirm(tr("এই বছরের কিছু জমার তথ্য সংরক্ষণ হয়নি। সংরক্ষণ না করে অন্য বছর খুলবেন?","Some entries for this year are unsaved. Open another year without saving?"))) {
       event.target.value = String(selectedYear);
       return;
     }
@@ -358,16 +374,16 @@ async function loadMatrix() {
       return { memberId: input.dataset.member, month: input.dataset.month, selected, amount, paidDate, changed };
     });
     const invalid = entries.find(entry => entry.selected && (!(entry.amount > 0) || !Number.isFinite(entry.amount)));
-    if (invalid) { toast("টিক দেওয়া প্রতিটি সদস্যের Amount শূন্যের বেশি হতে হবে।", true); return; }
+    if (invalid) { toast(tr("নির্বাচিত প্রতিটি সদস্যের জমার পরিমাণ শূন্যের বেশি হতে হবে।","Each selected member must have an amount greater than zero."),true); return; }
     const invalidDay = entries.find(entry => entry.selected &&
       (!/^\d{4}-\d{2}-\d{2}$/.test(entry.paidDate) || Number.isNaN(Date.parse(entry.paidDate + "T00:00:00")) || entry.paidDate > todayKey));
-    if (invalidDay) { toast("প্রতিটি নির্বাচিত জমার Actual Payment Date সঠিকভাবে নির্বাচন করুন। ভবিষ্যতের তারিখ দেওয়া যাবে না।", true); return; }
+    if (invalidDay) { toast(tr("প্রতিটি নির্বাচিত জমার প্রকৃত তারিখ সঠিকভাবে নির্বাচন করুন। ভবিষ্যতের তারিখ দেওয়া যাবে না।","Choose a valid actual payment date for every selected deposit. Future dates are not allowed."),true); return; }
     const changedEntries = entries.filter(entry => entry.changed);
-    if (!changedEntries.length) { toast("কোনো পরিবর্তন করা হয়নি।"); return; }
-    if (!window.confirm(changedEntries.length + "টি পরিবর্তন Confirm করে Save করবেন?")) return;
+    if (!changedEntries.length) { toast(tr("কোনো পরিবর্তন করা হয়নি।","No changes were made.")); return; }
+    if (!window.confirm(tr(changedEntries.length+"টি পরিবর্তন নিশ্চিত করে সংরক্ষণ করবেন?", "Confirm and save "+changedEntries.length+" changes?"))) return;
 
     saveButton.disabled = true;
-    status.textContent = "সংরক্ষণ হচ্ছে…";
+    status.textContent = tr("সংরক্ষণ হচ্ছে…","Saving…");
     let changed = 0;
     try {
       const changes = changedEntries.map(entry => ({
@@ -379,13 +395,13 @@ async function loadMatrix() {
       const { data: saved, error } = await supabase.rpc("save_contribution_matrix", { p_idempotency_key: crypto.randomUUID(), p_changes: changes });
       if (error) throw error;
       changed = (saved || []).filter(item => item.status !== "unchanged").length;
-      status.textContent = changed + "টি পরিবর্তন সংরক্ষিত হয়েছে।";
-      toast("Contribution Matrix সংরক্ষণ সম্পন্ন।");
+      status.textContent = tr(changed+"টি পরিবর্তন সংরক্ষিত হয়েছে।",changed+" changes saved.");
+      toast(tr("সদস্যদের জমার তালিকা সংরক্ষণ সম্পন্ন।","Contribution matrix saved."));
       await loadMatrix();
     } catch (error) {
       console.error(error);
-      status.textContent = "কিছু পরিবর্তন সংরক্ষিত হতে পারেনি।";
-      toast("Save error: " + (error.message || "Unknown error") + "। Reload করে বর্তমান হিসাব যাচাই করুন।", true);
+      status.textContent = tr("কিছু পরিবর্তন সংরক্ষিত হতে পারেনি।","Some changes could not be saved.");
+      toast(tr("সংরক্ষণে সমস্যা: ","Save error: ")+(error.message||"Unknown error")+tr("। পৃষ্ঠা নতুন করে খুলে বর্তমান হিসাব যাচাই করুন।",". Reload the page and verify the current figures."),true);
       await loadMatrix();
     } finally {
       const currentButton = document.getElementById("saveMatrix");

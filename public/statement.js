@@ -4,10 +4,12 @@ import { BRAND_LOGO_SVG } from "./brand-logo.js";
 import { installPwa } from "./pwa.js";
 
 const root = document.getElementById("statementApp");
+let statementLang="bn";try{statementLang=localStorage.getItem("ffv-lang")==="en"?"en":"bn"}catch{}
+document.documentElement.lang=statementLang;
 const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
 const money = value => "৳" + Number(value || 0).toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const dateText = value => value ? new Date(value + "T00:00:00").toLocaleDateString("en-GB") : "—";
-const monthLabel = value => value ? new Date(value + "-01T00:00:00").toLocaleDateString("bn-BD", { month: "long", year: "numeric" }) : "—";
+const dateText = value ? new Date(value + "T00:00:00").toLocaleDateString(statementLang==="bn"?"bn-BD":"en-GB") : "—";
+const monthLabel = value ? new Date(value + "-01T00:00:00").toLocaleDateString(statementLang==="bn"?"bn-BD":"en-GB", { month: "long", year: "numeric" }) : "—";
 
 function dhakaMonth() {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit" }).formatToParts(new Date());
@@ -130,6 +132,25 @@ async function main() {
     '<section class="statement-section"><h2>লেনদেনের বিস্তারিত / Transaction History</h2><div class="statement-table-wrap"><table><thead><tr><th>প্রকৃত তারিখ</th><th>যে মাসের জমা</th><th>লেনদেন</th><th>ধরন</th><th>Amount</th><th>বিবরণ / Reference</th></tr></thead><tbody>' + (ledgerRows || '<tr><td colspan="6">এখনো কোনো লেনদেন পাওয়া যায়নি।</td></tr>') + '</tbody></table></div></section>' +
     '<p class="statement-footnote">এই বিবরণী Website-এর হিসাব থেকে স্বয়ংক্রিয়ভাবে তৈরি হয়েছে। কোনো অমিল মনে হলে Super Admin-এর সঙ্গে যোগাযোগ করুন।</p><footer>Friends Future Vision Forever · Member Copy · Private</footer></div>';
 
+
+  const statementLabels=statementLang==="bn"?{
+   "Member Statement":"সদস্য বিবরণী","Official contribution and due statement · হিসাবের সময়সীমা ১ জানুয়ারি ২০২৭ থেকে":"আনুষ্ঠানিক জমা ও বকেয়ার বিবরণী · হিসাবের সময়সীমা ১ জানুয়ারি ২০২৭ থেকে",
+   "Member Info":"সদস্য তথ্য","Dashboard":"ড্যাশবোর্ড","PERSONAL DUE":"জমা ও বকেয়া","PROOF":"জমার প্রমাণ","PAYMENT":"পেমেন্ট","SUPER ADMIN":"সুপার অ্যাডমিন","MY STATEMENT":"আমার বিবরণী","MY PROFILE":"আমার প্রোফাইল",
+   "Member ID":"সদস্য আইডি","Statement Date":"বিবরণীর তারিখ","Total Deposit":"মোট জমা","Total Due":"মোট বকেয়া","Monthly Rate":"মাসিক জমার হার","Monthly Summary":"মাসিক সারাংশ","মোট জমা / Total Deposit":"মোট জমা","মোট বকেয়া / Total Due":"মোট বকেয়া","বর্তমান মাসিক হার / Monthly Rate":"বর্তমান মাসিক জমার হার","মাসভিত্তিক জমা ও বকেয়া / Monthly Summary":"মাসভিত্তিক জমা ও বকেয়া","মাস / Month":"মাস","লেনদেনের বিস্তারিত / Transaction History":"লেনদেনের বিস্তারিত","Month":"মাস","Expected contribution":"নির্ধারিত জমা","Paid amount":"প্রকৃত জমা","Due":"বকেয়া","Payment date":"জমার তারিখ","Status":"অবস্থা","Transaction history":"লেনদেনের ইতিহাস","Transaction date":"লেনদেনের তারিখ","Contribution month":"জমার মাস","Transaction":"লেনদেন","Type":"ধরন","Amount":"পরিমাণ","Description / reference":"বিবরণ / রেফারেন্স",
+   "সংশোধন / Reversal":"সংশোধন","জমা / Credit":"জমা","বিয়োগ / Debit":"বিয়োগ","Reversed":"বাতিলকৃত","Dark / Light":"ডার্ক / লাইট","EXPORT DATA":"ডাটা এক্সপোর্ট","Install App":"অ্যাপ ইনস্টল","PDF ডাউনলোড / Print":"PDF ডাউনলোড / প্রিন্ট",
+   "এই বিবরণী Website-এর হিসাব থেকে স্বয়ংক্রিয়ভাবে তৈরি হয়েছে। কোনো অমিল মনে হলে Super Admin-এর সঙ্গে যোগাযোগ করুন।":"এই বিবরণী ওয়েবসাইটের হিসাব থেকে স্বয়ংক্রিয়ভাবে তৈরি হয়েছে। কোনো অমিল মনে হলে সুপার অ্যাডমিনের সঙ্গে যোগাযোগ করুন।",
+   "সম্পূর্ণ Website · Excel":"সম্পূর্ণ ওয়েবসাইট · Excel","সম্পূর্ণ Website · Word":"সম্পূর্ণ ওয়েবসাইট · Word"
+  }:{
+   "সদস্য বিবরণী":"Member Statement","আনুষ্ঠানিক জমা ও বকেয়ার বিবরণী · হিসাবের সময়সীমা ১ জানুয়ারি ২০২৭ থেকে":"Official contribution and due statement · Accounting period from 1 January 2027",
+   "সদস্য তথ্য":"Member Info","ড্যাশবোর্ড":"Dashboard","জমা ও বকেয়া":"Deposits & Due","জমার প্রমাণ":"Proof","পেমেন্ট":"Payment","সুপার অ্যাডমিন":"Super Admin","আমার বিবরণী":"My Statement","আমার প্রোফাইল":"My Profile",
+   "সদস্যের নাম":"Member name","সদস্য আইডি":"Member ID","জমা শুরু":"Contribution start","বিবরণীর তারিখ":"Statement date","মোট জমা":"Total deposit","মোট বকেয়া":"Total due","বর্তমান মাসিক হার":"Current monthly rate","মাসভিত্তিক জমা ও বকেয়া":"Monthly deposits and dues","মাস":"Month","নির্ধারিত জমা":"Expected contribution","প্রকৃত জমা":"Paid amount","বকেয়া":"Due","জমার তারিখ":"Payment date","অবস্থা":"Status","লেনদেনের বিস্তারিত":"Transaction history","প্রকৃত তারিখ":"Transaction date","যে মাসের জমা":"Contribution month","লেনদেন":"Transaction","ধরন":"Type","পরিমাণ":"Amount","বিবরণ":"Description","রেফারেন্স":"Reference",
+   "সংশোধন":"Correction","জমা":"Deposit","বিয়োগ":"Deduction","বাতিলকৃত":"Reversed","মোট জমা / Total Deposit":"Total deposit","মোট বকেয়া / Total Due":"Total due","বর্তমান মাসিক হার / Monthly Rate":"Current monthly rate","মাসভিত্তিক জমা ও বকেয়া / Monthly Summary":"Monthly deposits and dues","মাস / Month":"Month","লেনদেনের বিস্তারিত / Transaction History":"Transaction history","জমা / Credit":"Deposit / Credit","বিয়োগ / Debit":"Deduction / Debit","বিবরণ / Reference":"Description / Reference","ডার্ক / লাইট":"Dark / Light","ডাটা এক্সপোর্ট":"Export data","অ্যাপ ইনস্টল":"Install App","PDF ডাউনলোড / প্রিন্ট":"Download PDF / Print",
+   "এই বিবরণী ওয়েবসাইটের হিসাব থেকে স্বয়ংক্রিয়ভাবে তৈরি হয়েছে। কোনো অমিল মনে হলে সুপার অ্যাডমিনের সঙ্গে যোগাযোগ করুন।":"This statement was generated automatically from website records. Contact the Super Admin if you notice a discrepancy.",
+   "সম্পূর্ণ ওয়েবসাইট · Excel":"Full website · Excel","সম্পূর্ণ ওয়েবসাইট · Word":"Full website · Word"
+  };
+  const statementWalker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const statementNodes=[];
+  while(statementWalker.nextNode())statementNodes.push(statementWalker.currentNode);
+  for(const node of statementNodes){const value=node.nodeValue.trim();if(statementLabels[value])node.nodeValue=node.nodeValue.replace(value,statementLabels[value]);}
   let statementTheme="light";try{statementTheme=localStorage.getItem("ffv-theme")==="dark"?"dark":"light"}catch{}
  document.body.classList.toggle("dark-theme",statementTheme==="dark");
  const themeButton=document.getElementById("statementThemeToggle");
@@ -145,8 +166,8 @@ async function main() {
  sidebar?.querySelectorAll("a").forEach(link=>link.addEventListener("click",closeStatementMenu));
  document.getElementById("statementSidebarThemeToggle")?.addEventListener("click",setStatementTheme);
  document.getElementById("statementSidebarLanguageToggle")?.addEventListener("click",()=>{const next=(localStorage.getItem("ffv-lang")==="en"?"bn":"en");try{localStorage.setItem("ffv-lang",next)}catch{}location.reload()});
- document.getElementById("statementSidebarInstallBtn")?.addEventListener("click",async()=>{try{const result=await installPwa();if(!result.available)alert("এই browser-এ Install prompt পাওয়া যায়নি। Chrome menu থেকে Add to Home screen ব্যবহার করুন।");else if(result.outcome==="accepted")alert("App install শুরু হয়েছে।")}catch(error){alert(error.message||"Install prompt চালু করা যায়নি।")}});
- document.querySelectorAll("[data-export-action]").forEach(button=>button.addEventListener("click",async()=>{const action=button.dataset.exportAction;button.disabled=true;try{if(!confirm("সম্পূর্ণ Website Export-এ সদস্যদের ব্যক্তিগত তথ্য ও আর্থিক রেকর্ড থাকবে। ফাইলটি নিরাপদে রাখবেন। চালিয়ে যাবেন?"))return;const tools=await import("./export-tools.js");await tools.exportFullWebsite(supabase,action==="full-docx"?"docx":"xlsx");alert("Export file তৈরি হয়েছে। Download folder পরীক্ষা করুন।")}catch(error){alert("Export ব্যর্থ: "+(error.message||"Unknown error"))}finally{button.disabled=false}}));
+ document.getElementById("statementSidebarInstallBtn")?.addEventListener("click",async()=>{try{const result=await installPwa();if(!result.available)alert(statementLang==="bn"?"এই ব্রাউজারে অ্যাপ ইনস্টল করার প্রম্পট পাওয়া যায়নি। Chrome মেনু থেকে Add to Home screen ব্যবহার করুন।":"The install prompt is unavailable in this browser. Use Add to Home screen from the Chrome menu.");else if(result.outcome==="accepted")alert(statementLang==="bn"?"অ্যাপ ইনস্টল শুরু হয়েছে।":"App installation has started.")}catch(error){alert(error.message||"Install prompt চালু করা যায়নি।")}});
+ document.querySelectorAll("[data-export-action]").forEach(button=>button.addEventListener("click",async()=>{const action=button.dataset.exportAction;button.disabled=true;try{if(!confirm(statementLang==="bn"?"সম্পূর্ণ ওয়েবসাইট এক্সপোর্টে সদস্যদের ব্যক্তিগত তথ্য ও আর্থিক রেকর্ড থাকবে। ফাইলটি নিরাপদে রাখবেন। চালিয়ে যাবেন?":"The full website export contains members’ personal information and financial records. Store the file securely. Continue?"))return;const tools=await import("./export-tools.js");await tools.exportFullWebsite(supabase,action==="full-docx"?"docx":"xlsx");alert(statementLang==="bn"?"এক্সপোর্ট ফাইল তৈরি হয়েছে। ডাউনলোড ফোল্ডার পরীক্ষা করুন।":"Export file created. Check your Downloads folder.")}catch(error){alert((statementLang==="bn"?"এক্সপোর্ট ব্যর্থ: ":"Export failed: ")+(error.message||"Unknown error"))}finally{button.disabled=false}}));
  document.getElementById("statementLogoutBtn")?.addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();if(error)alert(error.message);else location.replace("login.html")});
  if (access.role === "super_admin") {
     for (const [id, format] of [["exportStatementXlsx", "xlsx"], ["exportStatementDocx", "docx"]]) {
@@ -160,7 +181,7 @@ async function main() {
           await tools.exportCurrentPage(format);
         } catch (error) {
           console.error(error);
-          alert("Statement export ব্যর্থ: " + (error.message || "Unknown error"));
+          alert((statementLang==="bn"?"বিবরণী এক্সপোর্ট ব্যর্থ: ":"Statement export failed: ")+(error.message||"Unknown error"));
         } finally {
           button.disabled = false;
           button.textContent = original;
@@ -171,7 +192,7 @@ async function main() {
   document.getElementById("downloadStatement").addEventListener("click", async () => {
     const button = document.getElementById("downloadStatement");
     button.disabled = true;
-    button.textContent = "PDF প্রস্তুত হচ্ছে…";
+    button.textContent = statementLang==="bn"?"PDF প্রস্তুত হচ্ছে…":"Preparing PDF…";
     try {
       if (document.fonts?.ready) await document.fonts.ready;
       window.print();

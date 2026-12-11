@@ -10,8 +10,8 @@ const root=document.getElementById("app");
 const page=document.body.dataset.page||"dashboard";
 const money=n=>"৳"+Number(n||0).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const dateText=v=>v?new Date(v+"T00:00:00").toLocaleDateString("en-GB"):"—";
-const monthText=v=>v?new Date(v+"-01T00:00:00").toLocaleDateString("bn-BD",{month:"long",year:"numeric"}):"—";
+const dateText=v=>v?new Date(v+"T00:00:00").toLocaleDateString(lang==="bn"?"bn-BD":"en-GB"):"—";
+const monthText=v=>v?new Date(v+"-01T00:00:00").toLocaleDateString(lang==="bn"?"bn-BD":"en-GB",{month:"long",year:"numeric"}):"—";
 function contributionLedgerTotal(rows, activeMemberIds){
  const reversedIds=new Set(rows.map(row=>row.reversal_of_id).filter(Boolean));
  return rows.reduce((sum,row)=>{
@@ -28,13 +28,26 @@ document.documentElement.lang=lang;
 const t=(bn,en)=>lang==="bn"?bn:en;
 const normalizeDigits=value=>String(value??"").replace(/[০-৯٠-٩]/g,digit=>{const code=digit.codePointAt(0);return String(code>=0x0660&&code<=0x0669?code-0x0660:code-0x09e6)});
 function localizeToastMessage(message){
- let value=String(message??"");
- const pairs=lang==="bn"?[
-  [/Transaction ID/gi,"লেনদেন নম্বর"],[/Super Admin/gi,"সুপার অ্যাডমিন"],[/Current Password/gi,"বর্তমান পাসওয়ার্ড"],[/New Password/gi,"নতুন পাসওয়ার্ড"],[/Confirm Password/gi,"পাসওয়ার্ড নিশ্চিত করুন"],[/Payment/gi,"পেমেন্ট"],[/Amount/gi,"পরিমাণ"],[/Password/gi,"পাসওয়ার্ড"],[/Profile/gi,"প্রোফাইল"],[/Upload/gi,"আপলোড"],[/Receipt/gi,"রসিদ"],[/Print/gi,"প্রিন্ট"],[/Member/gi,"সদস্য"],[/Account/gi,"অ্যাকাউন্ট"],[/Login/gi,"লগইন"],[/Email/gi,"ইমেইল"],[/Approval/gi,"অনুমোদন"],[/Dashboard/gi,"ড্যাশবোর্ড"],[/Save/gi,"সংরক্ষণ"],[/saved/gi,"সংরক্ষিত"],[/error/gi,"ত্রুটি"],[/failed/gi,"ব্যর্থ"],[/Pending/gi,"অপেক্ষমাণ"],[/approved/gi,"অনুমোদিত"],[/rejected/gi,"প্রত্যাখ্যাত"],[/Date/gi,"তারিখ"],[/File/gi,"ফাইল"],[/Scanner/gi,"স্ক্যানার"],[/Copy/gi,"কপি"]
- ]:[
-  [/লেনদেন নম্বর/g,"Transaction ID"],[/সুপার অ্যাডমিন/g,"Super Admin"],[/বর্তমান পাসওয়ার্ড/g,"Current Password"],[/নতুন পাসওয়ার্ড/g,"New Password"],[/পাসওয়ার্ড নিশ্চিত করুন/g,"Confirm Password"],[/পেমেন্ট/g,"Payment"],[/পরিমাণ/g,"Amount"],[/পাসওয়ার্ড/g,"Password"],[/প্রোফাইল/g,"Profile"],[/আপলোড/g,"Upload"],[/রসিদ/g,"Receipt"],[/প্রিন্ট/g,"Print"],[/সদস্য/g,"Member"],[/অ্যাকাউন্ট/g,"Account"],[/লগইন/g,"Login"],[/ইমেইল/g,"Email"],[/অনুমোদন/g,"Approval"],[/ড্যাশবোর্ড/g,"Dashboard"],[/সংরক্ষণ/g,"Save"],[/সংরক্ষিত/g,"Saved"],[/ত্রুটি/g,"Error"],[/ব্যর্থ/g,"Failed"],[/অপেক্ষমাণ/g,"Pending"],[/অনুমোদিত/g,"Approved"],[/বাতিল/g,"Cancel"],[/প্রত্যাখ্যাত/g,"Rejected"],[/তারিখ/g,"Date"],[/ফাইল/g,"File"],[/স্ক্যানার/g,"Scanner"],[/কপি/g,"Copy"]
- ];
- for(const [pattern,replacement] of pairs)value=value.replace(pattern,replacement);
+ const value=String(message??"");
+ const trimmed=value.trim();
+ if(!trimmed)return value;
+ const pairs=uiPhraseTranslations[lang]||[];
+ const phrase=pairs.find(([from])=>from.toLocaleLowerCase()===trimmed.toLocaleLowerCase());
+ if(phrase){const offset=value.indexOf(trimmed);return value.slice(0,offset)+phrase[1]+value.slice(offset+trimmed.length)}
+ const words=uiTranslations[lang]||[];
+ for(const entry of words){
+  if(!Array.isArray(entry)||entry.length<2)continue;
+  const [pattern,to]=entry;
+  if(pattern instanceof RegExp){
+   pattern.lastIndex=0;
+   const match=pattern.exec(trimmed);
+   if(match&&match.index===0&&match[0].length===trimmed.length){
+    const offset=value.indexOf(trimmed);return value.slice(0,offset)+to+value.slice(offset+trimmed.length);
+   }
+  }else if(typeof pattern==="string"&&pattern.toLocaleLowerCase()===trimmed.toLocaleLowerCase()){
+   const offset=value.indexOf(trimmed);return value.slice(0,offset)+to+value.slice(offset+trimmed.length);
+  }
+ }
  return value;
 }
 let toastTimer=null;
@@ -85,23 +98,202 @@ async function refreshUnreadCount(){
 }
 const uiTranslations={
  bn:[
-  [/Payment History/gi,"পেমেন্টের ইতিহাস"],[/Payment Proof/gi,"পেমেন্টের প্রমাণ"],[/Transaction ID/gi,"লেনদেন নম্বর"],[/Member Info/gi,"সদস্য তথ্য"],[/Personal Due/gi,"ব্যক্তিগত বকেয়া"],[/Super Admin/gi,"সুপার অ্যাডমিন"],[/MY STATEMENT/gi,"আমার বিবরণী"],[/MY PROFILE/gi,"আমার প্রোফাইল"],[/Upload Status/gi,"আপলোডের অবস্থা"],[/Current Password/gi,"বর্তমান পাসওয়ার্ড"],[/New Password/gi,"নতুন পাসওয়ার্ড"],[/Confirm Password/gi,"পাসওয়ার্ড নিশ্চিত করুন"],[/Payment/gi,"পেমেন্ট"],[/Amount/gi,"পরিমাণ"],[/Receipt/gi,"রসিদ"],[/Profile/gi,"প্রোফাইল"],[/Upload/gi,"আপলোড"],[/Document/gi,"নথি"],[/Photo/gi,"ছবি"],[/Nominee/gi,"নমিনি"],[/Identity/gi,"পরিচয়"],[/Status/gi,"অবস্থা"],[/Pending/gi,"অপেক্ষমাণ"],[/Approved/gi,"অনুমোদিত"],[/Rejected/gi,"প্রত্যাখ্যাত"],[/Save/gi,"সংরক্ষণ"],[/Edit/gi,"সম্পাদনা"],[/Delete/gi,"মুছুন"],[/Cancel/gi,"বাতিল"],[/Search/gi,"খুঁজুন"],[/Filter/gi,"ফিল্টার"],[/Month/gi,"মাস"],[/Year/gi,"বছর"],[/Rate/gi,"হার"],[/Total/gi,"মোট"],[/Balance/gi,"ব্যালেন্স"],[/Cash/gi,"নগদ"],[/Bank/gi,"ব্যাংক"],[/Investment/gi,"বিনিয়োগ"],[/Expense/gi,"ব্যয়"],[/Notification/gi,"নোটিফিকেশন"],[/Settings/gi,"সেটিংস"],[/Transaction/gi,"লেনদেন"],[/Ledger/gi,"খতিয়ান"],[/Report/gi,"প্রতিবেদন"],[/Export/gi,"এক্সপোর্ট"],[/Import/gi,"ইমপোর্ট"],[/Print/gi,"প্রিন্ট"],[/Details/gi,"বিস্তারিত"],[/Change/gi,"পরিবর্তন"],[/Submit/gi,"জমা দিন"],[/Request/gi,"অনুরোধ"],[/Review/gi,"পর্যালোচনা"],[/Current/gi,"বর্তমান"],[/New/gi,"নতুন"],[/Confirm/gi,"নিশ্চিত করুন"],[/Choose/gi,"নির্বাচন করুন"],[/File/gi,"ফাইল"],[/Image/gi,"ছবি"],[/Name/gi,"নাম"],[/Email/gi,"ইমেইল"],[/Password/gi,"পাসওয়ার্ড"],[/Login/gi,"লগইন"],[/Dashboard/gi,"ড্যাশবোর্ড"],[/History/gi,"ইতিহাস"],[/Download/gi,"ডাউনলোড"],[/Back/gi,"ফিরে যান"],[/Close/gi,"বন্ধ করুন"],[/Open/gi,"খুলুন"],[/Select/gi,"নির্বাচন করুন"]
+  [/Payment History/gi,"পেমেন্টের ইতিহাস"],[/Payment Proof/gi,"পেমেন্টের প্রমাণ"],[/Transaction ID/gi,"লেনদেন নম্বর"],[/Member Info/gi,"সদস্য তথ্য"],[/Personal Due/gi,"ব্যক্তিগত বকেয়া"],[/Super Admin/gi,"সুপার অ্যাডমিন"],[/MY STATEMENT/gi,"আমার বিবরণী"],[/MY PROFILE/gi,"আমার প্রোফাইল"],[/Upload Status/gi,"আপলোডের অবস্থা"],[/Current Password/gi,"বর্তমান পাসওয়ার্ড"],[/New Password/gi,"নতুন পাসওয়ার্ড"],[/Confirm Password/gi,"পাসওয়ার্ড নিশ্চিত করুন"],[/Payment/gi,"পেমেন্ট"],[/Amount/gi,"পরিমাণ"],[/Receipt/gi,"রসিদ"],[/Profile/gi,"প্রোফাইল"],[/Upload/gi,"আপলোড"],[/Document/gi,"নথি"],[/Photo/gi,"ছবি"],[/Nominee/gi,"নমিনি"],[/Identity/gi,"পরিচয়"],[/Status/gi,"অবস্থা"],[/Pending/gi,"অপেক্ষমাণ"],[/Approved/gi,"অনুমোদিত"],[/Rejected/gi,"প্রত্যাখ্যাত"],[/Save/gi,"সংরক্ষণ"],[/Edit/gi,"সম্পাদনা"],[/Delete/gi,"মুছুন"],[/Cancel/gi,"বাতিল"],[/Search/gi,"খুঁজুন"],[/Filter/gi,"ফিল্টার"],[/Month/gi,"মাস"],[/Year/gi,"বছর"],[/Rate/gi,"হার"],[/Total/gi,"মোট"],[/Balance/gi,"ব্যালেন্স"],[/Cash/gi,"নগদ"],[/Bank/gi,"ব্যাংক"],[/Investment/gi,"বিনিয়োগ"],[/Expense/gi,"ব্যয়"],[/Notification/gi,"নোটিফিকেশন"],[/Settings/gi,"সেটিংস"],[/Transaction/gi,"লেনদেন"],[/Ledger/gi,"খতিয়ান"],[/Report/gi,"প্রতিবেদন"],[/Export/gi,"এক্সপোর্ট"],[/Import/gi,"ইমপোর্ট"],[/Print/gi,"প্রিন্ট"],[/Details/gi,"বিস্তারিত"],[/Change/gi,"পরিবর্তন"],[/Submit/gi,"জমা দিন"],[/Request/gi,"অনুরোধ"],[/Review/gi,"পর্যালোচনা"],[/Current/gi,"বর্তমান"],[/New/gi,"নতুন"],[/Confirm/gi,"নিশ্চিত করুন"],[/Choose/gi,"নির্বাচন করুন"],[/File/gi,"ফাইল"],[/Image/gi,"ছবি"],[/Name/gi,"নাম"],[/Email/gi,"ইমেইল"],[/Password/gi,"পাসওয়ার্ড"],[/Login/gi,"লগইন"],[/Dashboard/gi,"ড্যাশবোর্ড"],[/History/gi,"ইতিহাস"],[/Download/gi,"ডাউনলোড"],[/Back/gi,"ফিরে যান"],[/Close/gi,"বন্ধ করুন"],[/Open/gi,"খুলুন"],[/Select/gi,"নির্বাচন করুন"],
+  ["মাসিক জমার হার সম্পাদনা","মাসিক জমার হার সম্পাদনা"],["প্রত্যেক সদস্যের মাসিক হার আলাদাভাবে দিন। একবার Save করলে সব পরিবর্তন একসঙ্গে সংরক্ষিত হবে।","প্রত্যেক সদস্যের মাসিক জমার হার আলাদাভাবে দিন। একবারে সব পরিবর্তন সংরক্ষণ করুন।"],["কার্যকর হওয়ার তারিখ (মাসের ১ তারিখ)","কার্যকর হওয়ার তারিখ (মাসের ১ তারিখ)"],["সবার জন্য ডিফল্ট মাসিক জমা ৳২,০০০। Super Admin প্রয়োজন হলে সদস্যভেদে হার পরিবর্তন করতে পারবেন; Due স্বয়ংক্রিয়ভাবে আপডেট হবে।","সবার জন্য ডিফল্ট মাসিক জমা ৳২,০০০। সুপার অ্যাডমিন প্রয়োজন অনুযায়ী সদস্যভেদে হার পরিবর্তন করতে পারবেন; বকেয়া স্বয়ংক্রিয়ভাবে হালনাগাদ হবে।"],["আগাম জমা Total Deposit-এ সঙ্গে সঙ্গে যোগ হবে; তবে Due কমবে সেই Accounting Month এ পৌঁছালে।","আগাম জমা মোট জমার সঙ্গে সঙ্গে যোগ হবে; তবে সংশ্লিষ্ট হিসাবের মাস এলে বকেয়া কমবে।"],["Login Account তৈরি/সেট","লগইন অ্যাকাউন্ট তৈরি/সেট"],["Login Gmail / Email","লগইন ইমেইল"],["Login ID তৈরি / Temporary Password সেট","লগইন আইডি তৈরি / অস্থায়ী পাসওয়ার্ড সেট"],["New Financial Transaction","নতুন আর্থিক লেনদেন"],["Remove Member","সদস্য অপসারণ"],["Payment account settings","পেমেন্ট অ্যাকাউন্ট সেটিংস"],["Pending payment submissions","অপেক্ষমাণ পেমেন্ট জমার অনুরোধ"],["Payment submission","পেমেন্ট জমার অনুরোধ"],["Your payment history","আপনার পেমেন্টের ইতিহাস"],["Submit for verification","যাচাইয়ের জন্য জমা দিন"],["Receipt / Print","রসিদ / প্রিন্ট"],["Upload new proof","নতুন প্রমাণপত্র আপলোড"],["Proof month","প্রমাণপত্রের মাস"],["Document Scanner","নথি স্ক্যানার"],["Scan & Enhance Images","ছবি স্ক্যান ও উন্নত করুন"],["Apply Crop","ছাঁটাই প্রয়োগ করুন"],["Manual crop","ম্যানুয়াল ছাঁটাই"],["Preview ready","প্রিভিউ প্রস্তুত"],["Original files","মূল ফাইল"],["Amount (৳)","জমার পরিমাণ (৳)"],["Payment method","পেমেন্টের মাধ্যম"],["Payment date","পেমেন্টের তারিখ"],["Sender-এর শেষ ৪ ডিজিট অথবা সম্পূর্ণ ফোন নম্বর","প্রেরকের শেষ ৪ সংখ্যা অথবা সম্পূর্ণ ফোন নম্বর"]
+
  ],
  en:[
   [/পেমেন্টের ইতিহাস/g,"Payment History"],[/পেমেন্টের প্রমাণ/g,"Payment Proof"],[/লেনদেন নম্বর/g,"Transaction ID"],[/সদস্য তথ্য/g,"Member Info"],[/ব্যক্তিগত বকেয়া/g,"Personal Due"],[/সুপার অ্যাডমিন/g,"Super Admin"],[/আমার বিবরণী/g,"MY STATEMENT"],[/আমার প্রোফাইল/g,"MY PROFILE"],[/আপলোডের অবস্থা/g,"Upload Status"],[/বর্তমান পাসওয়ার্ড/g,"Current Password"],[/নতুন পাসওয়ার্ড/g,"New Password"],[/পাসওয়ার্ড নিশ্চিত করুন/g,"Confirm Password"],[/পেমেন্ট/g,"Payment"],[/পরিমাণ/g,"Amount"],[/রসিদ/g,"Receipt"],[/প্রোফাইল/g,"Profile"],[/আপলোড/g,"Upload"],[/নথি/g,"Document"],[/ছবি/g,"Photo"],[/নমিনি/g,"Nominee"],[/পরিচয়/g,"Identity"],[/অবস্থা/g,"Status"],[/অপেক্ষমাণ/g,"Pending"],[/অনুমোদিত/g,"Approved"],[/প্রত্যাখ্যাত/g,"Rejected"],[/বাতিল/g,"Cancel"],[/সংরক্ষণ/g,"Save"],[/সম্পাদনা/g,"Edit"],[/মুছুন/g,"Delete"],[/খুঁজুন/g,"Search"],[/ফিল্টার/g,"Filter"],[/মাস/g,"Month"],[/বছর/g,"Year"],[/হার/g,"Rate"],[/মোট/g,"Total"],[/ব্যালেন্স/g,"Balance"],[/নগদ/g,"Cash"],[/ব্যাংক/g,"Bank"],[/বিনিয়োগ/g,"Investment"],[/ব্যয়/g,"Expense"],[/নোটিফিকেশন/g,"Notification"],[/সেটিংস/g,"Settings"],[/লেনদেন/g,"Transaction"],[/খতিয়ান/g,"Ledger"],[/প্রতিবেদন/g,"Report"],[/এক্সপোর্ট/g,"Export"],[/ইমপোর্ট/g,"Import"],[/প্রিন্ট/g,"Print"],[/বিস্তারিত/g,"Details"],[/পরিবর্তন/g,"Change"],[/জমা দিন/g,"Submit"],[/অনুরোধ/g,"Request"],[/পর্যালোচনা/g,"Review"],[/বর্তমান/g,"Current"],[/নতুন/g,"New"],[/নিশ্চিত করুন/g,"Confirm"],[/নির্বাচন করুন/g,"Select"],[/ফাইল/g,"File"],[/নাম/g,"Name"],[/ইমেইল/g,"Email"],[/পাসওয়ার্ড/g,"Password"],[/লগইন/g,"Login"],[/ড্যাশবোর্ড/g,"Dashboard"],[/ইতিহাস/g,"History"],[/ডাউনলোড/g,"Download"],[/ফিরে যান/g,"Back"],[/বন্ধ করুন/g,"Close"],[/খুলুন/g,"Open"]
  ]
 };
+const uiPhraseTranslations={
+ bn:[
+  ["Admin Change Audit","অ্যাডমিন পরিবর্তন নিরীক্ষা"],
+  ["Monthly contribution rate","মাসিক জমার হার"],
+  ["Edit monthly contribution rates","মাসিক জমার হার সম্পাদনা"],
+  ["Member deposits and dues","সদস্যদের জমা ও বকেয়া"],
+  ["Current rate (selected date)","নির্বাচিত তারিখের বর্তমান হার"],
+  ["New monthly rate","নতুন মাসিক হার"],
+  ["Member Name","সদস্যের নাম"],["Member ID","সদস্য আইডি"],["Total Deposit","মোট জমা"],["Total Due","মোট বকেয়া"],
+  ["Save Changes","পরিবর্তন সংরক্ষণ"],["Super Admin only","শুধু সুপার অ্যাডমিন"],["Rate not set","হার নির্ধারণ করা হয়নি"],
+  ["View change history · latest 50","সর্বশেষ ৫০টি পরিবর্তনের ইতিহাস দেখুন"],["Hide audit","নিরীক্ষা বন্ধ করুন"],
+  ["Payment History","পেমেন্টের ইতিহাস"],["Payment Proof","পেমেন্টের প্রমাণ"],["Personal Due","জমা ও বকেয়া"],["Member Info","সদস্য তথ্য"],
+  ["Pending profile changes","অপেক্ষমাণ প্রোফাইল পরিবর্তন"],["Pending private ID documents","অপেক্ষমাণ ব্যক্তিগত পরিচয়পত্র"],
+  ["Pending website signups","অপেক্ষমাণ ওয়েবসাইট নিবন্ধন"],["Pending Google Form registrations","অপেক্ষমাণ গুগল ফর্ম নিবন্ধন"],
+  ["Login Account setup","লগইন অ্যাকাউন্ট সেটআপ"],["Login email","লগইন ইমেইল"],["Create login ID / set temporary password","লগইন আইডি তৈরি / অস্থায়ী পাসওয়ার্ড নির্ধারণ"],
+  ["New financial transaction","নতুন আর্থিক লেনদেন"],["Financial Ledger","আর্থিক খতিয়ান"],["Remove Member","সদস্য অপসারণ"],
+  ["Payment account settings","পেমেন্ট অ্যাকাউন্ট সেটিংস"],["Pending payment submissions","অপেক্ষমাণ পেমেন্ট জমার অনুরোধ"],
+  ["Payment submission","পেমেন্ট জমার অনুরোধ"],["Your payment history","আপনার পেমেন্টের ইতিহাস"],["Submit for verification","যাচাইয়ের জন্য জমা দিন"],
+  ["Receipt / Print","রসিদ / প্রিন্ট"],["Upload new proof","নতুন প্রমাণপত্র আপলোড"],["Proof month","প্রমাণপত্রের মাস"],
+  ["Document Scanner","নথি স্ক্যানার"],["Scan & Enhance Images","ছবি স্ক্যান ও উন্নত করুন"],["Apply Crop","ছাঁটাই প্রয়োগ করুন"],
+  ["Amount (৳)","জমার পরিমাণ (৳)"],["Payment method","পেমেন্টের মাধ্যম"],["Payment date","পেমেন্টের তারিখ"],
+  ["Transaction ID","লেনদেন নম্বর"],["Name","নাম"],
+  ["প্রত্যেক সদস্যের মাসিক হার আলাদাভাবে দিন। একবার Save করলে সব পরিবর্তন একসঙ্গে সংরক্ষিত হবে।","প্রত্যেক সদস্যের মাসিক জমার হার আলাদাভাবে দিন। একবারে সব পরিবর্তন সংরক্ষণ করুন।"],
+  ["কার্যকর হওয়ার তারিখ (মাসের ১ তারিখ)","কার্যকর হওয়ার তারিখ (মাসের ১ তারিখ)"],
+  ["সবার জন্য ডিফল্ট মাসিক জমা ৳২,০০০। Super Admin প্রয়োজন হলে সদস্যভেদে হার পরিবর্তন করতে পারবেন; Due স্বয়ংক্রিয়ভাবে আপডেট হবে।","সবার জন্য ডিফল্ট মাসিক জমা ৳২,০০০। সুপার অ্যাডমিন প্রয়োজন অনুযায়ী সদস্যভেদে হার পরিবর্তন করতে পারবেন; বকেয়া স্বয়ংক্রিয়ভাবে হালনাগাদ হবে।"],
+  ["আগাম জমা Total Deposit-এ সঙ্গে সঙ্গে যোগ হবে; তবে Due কমবে সেই Accounting Month এ পৌঁছালে।","আগাম জমা মোট জমার সঙ্গে সঙ্গে যোগ হবে; তবে সংশ্লিষ্ট হিসাবের মাস এলে বকেয়া কমবে।"],
+  ["Login Account তৈরি/সেট","লগইন অ্যাকাউন্ট তৈরি/সেট"],["Login Gmail / Email","লগইন ইমেইল"],
+  ["Login ID তৈরি / Temporary Password সেট","লগইন আইডি তৈরি / অস্থায়ী পাসওয়ার্ড নির্ধারণ"],
+  ["Sender-এর শেষ ৪ ডিজিট অথবা সম্পূর্ণ ফোন নম্বর","প্রেরকের শেষ ৪ সংখ্যা অথবা সম্পূর্ণ ফোন নম্বর"],
+  ["এই মাসের Proof তথ্য সম্পাদনা","এই মাসের প্রমাণপত্রের তথ্য সম্পাদনা"],
+  ["Title, note, month এবং প্রকাশের অবস্থা একবারে Save হবে।","শিরোনাম, নোট, মাস এবং প্রকাশের অবস্থা একবারে সংরক্ষণ হবে।"],
+  ["ফাইল এখানে Drop করুন অথবা Browse Files","ফাইল এখানে টেনে আনুন অথবা ফাইল নির্বাচন করুন"],
+  ["Original ছবি সর্বোচ্চ 12MB; scan/compress হওয়ার পর 5MB-এর মধ্যে upload হবে। PDF সর্বোচ্চ 10MB। JPG, PNG, WEBP অথবা PDF।","মূল ছবি সর্বোচ্চ ১২ MB; স্ক্যান ও সংকোচনের পর ৫ MB-এর মধ্যে আপলোড হবে। PDF সর্বোচ্চ ১০ MB। JPG, PNG, WEBP অথবা PDF।"],
+  ["Upload করলে ছবি স্বয়ংক্রিয়ভাবে scan ও optimize হবে; PDF অপরিবর্তিত থাকবে। Preview ও Manual Crop / Rotate চাইলে আগে Scan & Enhance Images চাপুন।","আপলোডের সময় ছবি স্বয়ংক্রিয়ভাবে স্ক্যান ও সংকুচিত হবে; PDF অপরিবর্তিত থাকবে। প্রিভিউ বা হাতে ছবি ছাঁটাই ও ঘোরাতে চাইলে আগে ছবি স্ক্যান ও উন্নত করুন।"],
+  ["নির্বাচিত ফাইলগুলো PDF; PDF অপরিবর্তিত upload হবে।","নির্বাচিত ফাইলগুলো PDF; PDF অপরিবর্তিত আপলোড হবে।"],
+  ["Scanner engine load হচ্ছে…","স্ক্যানার চালু হচ্ছে…"],
+  ["Preview ready","প্রিভিউ প্রস্তুত"],
+  ["ছবি স্বয়ংক্রিয়ভাবে scan ও optimize হচ্ছে…","ছবি স্বয়ংক্রিয়ভাবে স্ক্যান ও সংকুচিত হচ্ছে…"],
+  ["Scanner পাওয়া যায়নি; ছবি compress করে upload হবে।","স্ক্যানার পাওয়া যায়নি; ছবি সংকুচিত করে আপলোড হবে।"],
+  ["এই মাসে এখনো কোনো রসিদ আপলোড করা হয়নি।","এই মাসে এখনো কোনো রসিদ আপলোড করা হয়নি।"],
+  ["QR Scan করুন অথবা নম্বর কপি করে bKash / Nagad-এ Send Money করুন। তারপর Transaction ID জমা দিন; Super Admin যাচাই করে অনুমোদন করবেন।","QR কোড স্ক্যান করুন অথবা নম্বর কপি করে bKash / Nagad-এ টাকা পাঠান। এরপর লেনদেন নম্বর জমা দিন; সুপার অ্যাডমিন যাচাই করে অনুমোদন করবেন।"],
+  ["Super Admin এখনো bKash/Nagad নম্বর সেট করেননি।","সুপার অ্যাডমিন এখনো bKash/Nagad নম্বর নির্ধারণ করেননি।"],
+  ["bKash ও Nagad—দুটির পরিবর্তন একবারে Save হবে। শুধু Super Admin সম্পাদনা করতে পারবেন।","bKash ও Nagad—দুটির পরিবর্তন একবারে সংরক্ষণ হবে। শুধু সুপার অ্যাডমিন সম্পাদনা করতে পারবেন।"],
+  ["Payment method","পেমেন্টের মাধ্যম"],["Account name","অ্যাকাউন্টের নাম"],["Account number","অ্যাকাউন্ট নম্বর"],
+  ["Active রাখতে Account name ও number দিতে হবে।","সক্রিয় রাখতে অ্যাকাউন্টের নাম ও নম্বর দিতে হবে।"],
+  ["QR image 2MB-এর মধ্যে JPG/PNG/WEBP হতে হবে।","QR ছবির আকার ২ MB-এর মধ্যে হতে হবে এবং JPG/PNG/WEBP ফরম্যাট হতে হবে।"],
+  ["দুটি Payment method-এর পরিবর্তন Save হয়েছে।","দুটি পেমেন্ট মাধ্যমের পরিবর্তন সংরক্ষিত হয়েছে।"],
+  ["Payment settings সংরক্ষণ সম্পন্ন।","পেমেন্ট সেটিংস সংরক্ষণ সম্পন্ন।"],
+  ["কোনো Pending payment নেই।","কোনো অপেক্ষমাণ পেমেন্ট নেই।"],
+  ["এই অ্যাকাউন্টে Payment submission করার অনুমতি নেই।","এই অ্যাকাউন্ট থেকে পেমেন্ট জমা দেওয়ার অনুমতি নেই।"],
+  ["এই লগইন অ্যাকাউন্টের সঙ্গে Member record link করা নেই।","এই লগইন অ্যাকাউন্টের সঙ্গে কোনো সদস্যের রেকর্ড যুক্ত নেই।"],
+  ["বর্তমান বকেয়া ","বর্তমান বকেয়া "],
+  ["Amount আগে থেকেই পূরণ করা হয়েছে; প্রয়োজনে পরিবর্তন করতে পারবেন।","টাকার পরিমাণ আগে থেকেই পূরণ করা হয়েছে; প্রয়োজনে পরিবর্তন করতে পারবেন।"],
+  ["বর্তমানে কোনো বকেয়া নেই। অগ্রিম জমা দিতে চাইলে Amount লিখুন।","বর্তমানে কোনো বকেয়া নেই। অগ্রিম জমা দিতে চাইলে টাকার পরিমাণ লিখুন।"],
+  ["বর্তমান Due হিসাব পাওয়া যায়নি। Amount নিজে লিখুন।","বর্তমান বকেয়ার হিসাব পাওয়া যায়নি। টাকার পরিমাণ নিজে লিখুন।"],
+  ["Nominee-এর পরিচয়পত্র","মনোনীত ব্যক্তির পরিচয়পত্র"],["Nominee NID","মনোনীত ব্যক্তির NID"],["Nominee Picture","মনোনীত ব্যক্তির ছবি"],
+  ["Private document দেখুন","ব্যক্তিগত নথি দেখুন"],["কোনো Pending private upload নেই।","কোনো অপেক্ষমাণ ব্যক্তিগত ফাইল নেই।"],
+  ["এই পেজে শুধু Super Admin প্রবেশ করতে পারবেন।","এই পেজে শুধু সুপার অ্যাডমিন প্রবেশ করতে পারবেন।"],
+  ["Super Admin Control Panel","সুপার অ্যাডমিন নিয়ন্ত্রণ প্যানেল"],
+  ["সব কমিটি ডেটা, আর্থিক লেনদেন, সদস্য, প্রমাণপত্র ও নোটিশ এখান থেকে নিয়ন্ত্রণ করো।","কমিটির তথ্য, আর্থিক লেনদেন, সদস্য, প্রমাণপত্র ও নোটিশ এখান থেকে নিয়ন্ত্রণ করুন।"],
+  ["নির্বাচিত Active member-এর Login Account তৈরি/Temporary Password সেট করবেন?","নির্বাচিত সক্রিয় সদস্যের লগইন অ্যাকাউন্ট তৈরি বা অস্থায়ী পাসওয়ার্ড নির্ধারণ করবেন?"]
+,
+  ["Payment","পেমেন্ট"],["Active","সক্রিয়"],["Payment QR","পেমেন্টের QR কোড"],
+  ["এই মাধ্যমে Send Money","এই মাধ্যমে টাকা পাঠান"],
+  ["নম্বর কপি করে bKash/Nagad-এর অফিসিয়াল অ্যাপে Send Money সম্পন্ন করুন। OTP/PIN শুধু অফিসিয়াল অ্যাপেই দিন।","নম্বর কপি করে bKash/Nagad-এর অফিসিয়াল অ্যাপে টাকা পাঠান। OTP/PIN শুধু অফিসিয়াল অ্যাপেই দিন।"],
+  ["bKash ও Nagad—দুটির পরিবর্তন একবারে Save হবে। শুধু Super Admin সম্পাদনা করতে পারবেন।","bKash ও Nagad—দুটির পরিবর্তন একবারে সংরক্ষণ হবে। শুধু সুপার অ্যাডমিন সম্পাদনা করতে পারবেন।"],
+  ["QR image (optional)","QR ছবি (ঐচ্ছিক)"],["Remove current QR","বর্তমান QR সরান"],["Published","প্রকাশিত"],
+  ["Upload selected files","নির্বাচিত ফাইল আপলোড করুন"],["Black & White · Recommended","সাদা-কালো · প্রস্তাবিত"],["Keep original colour","মূল রং অপরিবর্তিত রাখুন"],
+  ["Rotation: 0° (default)","ঘোরানো: ০° (ডিফল্ট)"],["Rotate 90° clockwise","ঘড়ির কাঁটার দিকে ৯০° ঘোরান"],["Rotate 180°","১৮০° ঘোরান"],["Rotate 90° counter-clockwise","ঘড়ির কাঁটার বিপরীতে ৯০° ঘোরান"],
+  ["Manual Crop / Rotate","নিজে ছবি ছাঁটাই / ঘোরান"],["Receipt No.","রসিদ নম্বর"],["Sender:","প্রেরক:"],["No active members yet.","এখনো কোনো সক্রিয় সদস্য নেই।"],
+  ["Opening balance","প্রারম্ভিক ব্যালেন্স"],["Cash","নগদ"],["Bank","ব্যাংক"],["Investment","বিনিয়োগ"],["Expense","ব্যয়"],
+  ["MY PROFILE","আমার প্রোফাইল"],["Identity Document","পরিচয়পত্র"],["Birth Registration","জন্মনিবন্ধন"],["Passport","পাসপোর্ট"],["NID","জাতীয় পরিচয়পত্র"],
+  ["File(s) selected","টি ফাইল নির্বাচন করা হয়েছে"],["file(s) selected","টি ফাইল নির্বাচন করা হয়েছে"]
+,
+  ["My Profile","আমার প্রোফাইল"],["Time","সময়"],["Table","টেবিল"],["Action","কার্যক্রম"],["Record","রেকর্ড"],["Changed fields / Details","পরিবর্তিত ক্ষেত্র / বিস্তারিত"],["Actor","পরিবর্তনকারী"],
+  ["কোনো Payment submission নেই।","কোনো পেমেন্ট জমার অনুরোধ নেই।"],["Payment verified and added once to ledger.","পেমেন্ট যাচাই করে একবারই আর্থিক খতিয়ানে যোগ করা হয়েছে।"],["Payment rejected.","পেমেন্ট প্রত্যাখ্যান করা হয়েছে।"],
+  ["Audit log লোড হচ্ছে…","পরিবর্তনের ইতিহাস লোড হচ্ছে…"],["এখনো কোনো Admin change record নেই।","এখনো কোনো অ্যাডমিন পরিবর্তনের রেকর্ড নেই।"],
+  ["Audit log লোড করা যায়নি","পরিবর্তনের ইতিহাস লোড করা যায়নি"],
+  ["এই ডিভাইসে Push চালু করুন","এই ডিভাইসে নোটিফিকেশন চালু করুন"],["এই ডিভাইসে Push চালু হয়েছে।","এই ডিভাইসে নোটিফিকেশন চালু হয়েছে।"]
+
+ ],
+ en:[
+  ["অ্যাডমিন পরিবর্তন নিরীক্ষা","Admin Change Audit"],["মাসিক জমার হার","Monthly contribution rate"],["মাসিক জমার হার সম্পাদনা","Edit monthly contribution rates"],
+  ["সদস্যদের জমা ও বকেয়া","Member deposits and dues"],["নির্বাচিত তারিখের বর্তমান হার","Current rate (selected date)"],["নতুন মাসিক হার","New monthly rate"],
+  ["সদস্যের নাম","Member Name"],["সদস্য আইডি","Member ID"],["মোট জমা","Total Deposit"],["মোট বকেয়া","Total Due"],
+  ["পরিবর্তন সংরক্ষণ","Save Changes"],["শুধু সুপার অ্যাডমিন","Super Admin only"],["হার নির্ধারণ করা হয়নি","Rate not set"],
+  ["সর্বশেষ ৫০টি পরিবর্তনের ইতিহাস দেখুন","View change history · latest 50"],["নিরীক্ষা বন্ধ করুন","Hide audit"],
+  ["পেমেন্টের ইতিহাস","Payment History"],["পেমেন্টের প্রমাণ","Payment Proof"],["জমা ও বকেয়া","Deposits & Due"],["সদস্য তথ্য","Member Info"],
+  ["অপেক্ষমাণ প্রোফাইল পরিবর্তন","Pending profile changes"],["অপেক্ষমাণ ব্যক্তিগত পরিচয়পত্র","Pending private ID documents"],
+  ["অপেক্ষমাণ ওয়েবসাইট নিবন্ধন","Pending website signups"],["অপেক্ষমাণ গুগল ফর্ম নিবন্ধন","Pending Google Form registrations"],
+  ["লগইন অ্যাকাউন্ট সেটআপ","Login Account setup"],["লগইন ইমেইল","Login email"],["লগইন আইডি তৈরি / অস্থায়ী পাসওয়ার্ড নির্ধারণ","Create login ID / set temporary password"],
+  ["নতুন আর্থিক লেনদেন","New financial transaction"],["আর্থিক খতিয়ান","Financial Ledger"],["সদস্য অপসারণ","Remove Member"],
+  ["পেমেন্ট অ্যাকাউন্ট সেটিংস","Payment account settings"],["অপেক্ষমাণ পেমেন্ট জমার অনুরোধ","Pending payment submissions"],
+  ["পেমেন্ট জমার অনুরোধ","Payment submission"],["আপনার পেমেন্টের ইতিহাস","Your payment history"],["যাচাইয়ের জন্য জমা দিন","Submit for verification"],
+  ["রসিদ / প্রিন্ট","Receipt / Print"],["নতুন প্রমাণপত্র আপলোড","Upload new proof"],["প্রমাণপত্রের মাস","Proof month"],
+  ["নথি স্ক্যানার","Document Scanner"],["ছবি স্ক্যান ও উন্নত করুন","Scan & Enhance Images"],["ছাঁটাই প্রয়োগ করুন","Apply Crop"],
+  ["জমার পরিমাণ (৳)","Amount (৳)"],["পেমেন্টের মাধ্যম","Payment method"],["পেমেন্টের তারিখ","Payment date"],
+  ["লেনদেন নম্বর","Transaction ID"],["নাম","Name"],
+  ["প্রত্যেক সদস্যের মাসিক জমার হার আলাদাভাবে দিন। একবারে সব পরিবর্তন সংরক্ষণ করুন।","Enter each member’s monthly contribution rate separately. Save once to apply all changes."],
+  ["কার্যকর হওয়ার তারিখ (মাসের ১ তারিখ)","Effective date (first day of month)"],
+  ["সবার জন্য ডিফল্ট মাসিক জমা ৳২,০০০। সুপার অ্যাডমিন প্রয়োজন অনুযায়ী সদস্যভেদে হার পরিবর্তন করতে পারবেন; বকেয়া স্বয়ংক্রিয়ভাবে হালনাগাদ হবে।","The default monthly contribution is ৳2,000. The Super Admin can change rates per member; dues update automatically."],
+  ["আগাম জমা মোট জমার সঙ্গে সঙ্গে যোগ হবে; তবে সংশ্লিষ্ট হিসাবের মাস এলে বকেয়া কমবে।","Advance deposits are included in total deposits immediately; dues decrease when the relevant accounting month arrives."],
+  ["লগইন অ্যাকাউন্ট তৈরি/সেট","Login Account setup"],["লগইন ইমেইল","Login email"],
+  ["লগইন আইডি তৈরি / অস্থায়ী পাসওয়ার্ড নির্ধারণ","Create login ID / set temporary password"],
+  ["প্রেরকের শেষ ৪ সংখ্যা অথবা সম্পূর্ণ ফোন নম্বর","Sender’s last 4 digits or full phone number"],
+  ["এই মাসের প্রমাণপত্রের তথ্য সম্পাদনা","Edit proof details for this month"],
+  ["শিরোনাম, নোট, মাস এবং প্রকাশের অবস্থা একবারে সংরক্ষণ হবে।","Title, note, month and publication status will be saved together."],
+  ["ফাইল এখানে টেনে আনুন অথবা ফাইল নির্বাচন করুন","Drop files here or Browse files"],
+  ["মূল ছবি সর্বোচ্চ ১২ MB; স্ক্যান ও সংকোচনের পর ৫ MB-এর মধ্যে আপলোড হবে। PDF সর্বোচ্চ ১০ MB। JPG, PNG, WEBP অথবা PDF।","Original images: max 12 MB; after scan/compression, upload size must be under 5 MB. PDF max 10 MB. JPG, PNG, WEBP or PDF."],
+  ["আপলোডের সময় ছবি স্বয়ংক্রিয়ভাবে স্ক্যান ও সংকুচিত হবে; PDF অপরিবর্তিত থাকবে। প্রিভিউ বা হাতে ছবি ছাঁটাই ও ঘোরাতে চাইলে আগে ছবি স্ক্যান ও উন্নত করুন।","Images are automatically scanned and optimized during upload; PDFs remain unchanged. For preview or manual crop/rotate, select Scan & Enhance Images first."],
+  ["নির্বাচিত ফাইলগুলো PDF; PDF অপরিবর্তিত আপলোড হবে।","Selected files are PDFs and will be uploaded unchanged."],
+  ["স্ক্যানার চালু হচ্ছে…","Loading scanner…"],["প্রিভিউ প্রস্তুত","Preview ready"],["ছবি স্বয়ংক্রিয়ভাবে স্ক্যান ও সংকুচিত হচ্ছে…","Images are being scanned and optimized…"],
+  ["স্ক্যানার পাওয়া যায়নি; ছবি সংকুচিত করে আপলোড হবে।","Scanner unavailable; images will be compressed before upload."],
+  ["এই মাসে এখনো কোনো রসিদ আপলোড করা হয়নি।","No receipts have been uploaded for this month yet."],
+  ["QR কোড স্ক্যান করুন অথবা নম্বর কপি করে bKash / Nagad-এ টাকা পাঠান। এরপর লেনদেন নম্বর জমা দিন; সুপার অ্যাডমিন যাচাই করে অনুমোদন করবেন।","Scan the QR code or copy the number and send money through bKash / Nagad. Then submit the transaction ID for Super Admin review and approval."],
+  ["সুপার অ্যাডমিন এখনো bKash/Nagad নম্বর নির্ধারণ করেননি।","The Super Admin has not set the bKash/Nagad numbers yet."],
+  ["bKash ও Nagad—দুটির পরিবর্তন একবারে সংরক্ষণ হবে। শুধু সুপার অ্যাডমিন সম্পাদনা করতে পারবেন।","Changes to both bKash and Nagad settings are saved together. Only the Super Admin can edit them."],
+  ["অ্যাকাউন্টের নাম","Account name"],["অ্যাকাউন্ট নম্বর","Account number"],
+  ["সক্রিয় রাখতে অ্যাকাউন্টের নাম ও নম্বর দিতে হবে।","Account name and number are required to keep this method active."],
+  ["QR ছবির আকার ২ MB-এর মধ্যে হতে হবে এবং JPG/PNG/WEBP ফরম্যাট হতে হবে।","QR image must be JPG/PNG/WEBP and no larger than 2 MB."],
+  ["দুটি পেমেন্ট মাধ্যমের পরিবর্তন সংরক্ষিত হয়েছে।","Changes to both payment methods were saved."],
+  ["পেমেন্ট সেটিংস সংরক্ষণ সম্পন্ন।","Payment settings saved."],
+  ["কোনো অপেক্ষমাণ পেমেন্ট নেই।","There are no pending payments."],
+  ["এই অ্যাকাউন্ট থেকে পেমেন্ট জমা দেওয়ার অনুমতি নেই।","This account is not allowed to submit payments."],
+  ["এই লগইন অ্যাকাউন্টের সঙ্গে কোনো সদস্যের রেকর্ড যুক্ত নেই।","No member record is linked to this login account."],
+  ["টাকার পরিমাণ আগে থেকেই পূরণ করা হয়েছে; প্রয়োজনে পরিবর্তন করতে পারবেন।","The amount is prefilled; you can change it if needed."],
+  ["বর্তমানে কোনো বকেয়া নেই। অগ্রিম জমা দিতে চাইলে টাকার পরিমাণ লিখুন।","There is no current due. Enter an amount if you want to make an advance deposit."],
+  ["বর্তমান বকেয়ার হিসাব পাওয়া যায়নি। টাকার পরিমাণ নিজে লিখুন।","The current due could not be calculated. Enter the amount manually."],
+  ["মনোনীত ব্যক্তির পরিচয়পত্র","Nominee identity document"],["মনোনীত ব্যক্তির NID","Nominee NID"],["মনোনীত ব্যক্তির ছবি","Nominee photo"],
+  ["ব্যক্তিগত নথি দেখুন","View private document"],["কোনো অপেক্ষমাণ ব্যক্তিগত ফাইল নেই।","No pending private uploads."],
+  ["এই পেজে শুধু সুপার অ্যাডমিন প্রবেশ করতে পারবেন।","Only the Super Admin can access this page."],
+  ["সুপার অ্যাডমিন নিয়ন্ত্রণ প্যানেল","Super Admin control panel"],
+  ["কমিটির তথ্য, আর্থিক লেনদেন, সদস্য, প্রমাণপত্র ও নোটিশ এখান থেকে নিয়ন্ত্রণ করুন।","Manage committee data, financial transactions, members, proofs and notices here."],
+  ["নির্বাচিত সক্রিয় সদস্যের লগইন অ্যাকাউন্ট তৈরি বা অস্থায়ী পাসওয়ার্ড নির্ধারণ করবেন?","Create a login account or set a temporary password for the selected active member?"]
+,
+  ["পেমেন্ট","Payment"],["সক্রিয়","Active"],["পেমেন্টের QR কোড","Payment QR"],
+  ["এই মাধ্যমে টাকা পাঠান","Send money with this method"],
+  ["নম্বর কপি করে bKash/Nagad-এর অফিসিয়াল অ্যাপে টাকা পাঠান। OTP/PIN শুধু অফিসিয়াল অ্যাপেই দিন।","Copy the number and send money in the official bKash/Nagad app. Enter OTP/PIN only in the official app."],
+  ["bKash ও Nagad—দুটির পরিবর্তন একবারে সংরক্ষণ হবে। শুধু সুপার অ্যাডমিন সম্পাদনা করতে পারবেন।","Changes to bKash and Nagad settings are saved together. Only the Super Admin can edit them."],
+  ["QR ছবি (ঐচ্ছিক)","QR image (optional)"],["বর্তমান QR সরান","Remove current QR"],["প্রকাশিত","Published"],
+  ["নির্বাচিত ফাইল আপলোড করুন","Upload selected files"],["সাদা-কালো · প্রস্তাবিত","Black & White · Recommended"],["মূল রং অপরিবর্তিত রাখুন","Keep original colour"],
+  ["ঘোরানো: ০° (ডিফল্ট)","Rotation: 0° (default)"],["ঘড়ির কাঁটার দিকে ৯০° ঘোরান","Rotate 90° clockwise"],["১৮০° ঘোরান","Rotate 180°"],["ঘড়ির কাঁটার বিপরীতে ৯০° ঘোরান","Rotate 90° counter-clockwise"],
+  ["নিজে ছবি ছাঁটাই / ঘোরান","Manual Crop / Rotate"],["রসিদ নম্বর","Receipt No."],["প্রেরক:","Sender:"],["প্রারম্ভিক ব্যালেন্স","Opening balance"],["নগদ","Cash"],["ব্যাংক","Bank"],["বিনিয়োগ","Investment"],["ব্যয়","Expense"],
+  ["আমার প্রোফাইল","MY PROFILE"],["পরিচয়পত্র","Identity Document"],["জন্মনিবন্ধন","Birth Registration"],["পাসপোর্ট","Passport"],["জাতীয় পরিচয়পত্র","NID"]
+,
+  ["আমার প্রোফাইল","My Profile"],["সময়","Time"],["টেবিল","Table"],["কার্যক্রম","Action"],["রেকর্ড","Record"],["পরিবর্তিত ক্ষেত্র / বিস্তারিত","Changed fields / Details"],["পরিবর্তনকারী","Actor"],
+  ["কোনো পেমেন্ট জমার অনুরোধ নেই।","There are no payment submissions."],["পেমেন্ট যাচাই করে একবারই আর্থিক খতিয়ানে যোগ করা হয়েছে।","Payment verified and added once to the ledger."],["পেমেন্ট প্রত্যাখ্যান করা হয়েছে।","Payment rejected."],
+  ["পরিবর্তনের ইতিহাস লোড হচ্ছে…","Loading change history…"],["এখনো কোনো অ্যাডমিন পরিবর্তনের রেকর্ড নেই।","No admin change records yet."],["পরিবর্তনের ইতিহাস লোড করা যায়নি","Could not load change history"],
+  ["এই ডিভাইসে নোটিফিকেশন চালু করুন","Enable notifications on this device"],["এই ডিভাইসে নোটিফিকেশন চালু হয়েছে।","Notifications enabled on this device."]
+
+ ]
+};
 function localizePageUI(){
  const root=document.getElementById("pageContent");if(!root)return;
+ const phrases=uiPhraseTranslations[lang]||[];
  const pairs=uiTranslations[lang]||[];
- root.querySelectorAll("h1,h2,h3,label,button,a,summary,legend,figcaption,small,th,option,p,.lead,.muted,.empty,.notice,.success,.error,.pill").forEach(element=>{
+ const escapeRegExp=value=>value.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+ const translateValue=raw=>{
+  const value=String(raw??"");
+  const trimmed=value.trim();
+  if(!trimmed)return value;
+  const phrase=phrases.find(([from])=>from.toLocaleLowerCase()===trimmed.toLocaleLowerCase());
+  if(phrase)return value.slice(0,value.indexOf(trimmed))+phrase[1]+value.slice(value.indexOf(trimmed)+trimmed.length);
+  for(const entry of pairs){
+   if(!Array.isArray(entry)||entry.length<2)continue;
+   const [pattern,to]=entry;
+   if(pattern instanceof RegExp){
+    pattern.lastIndex=0;
+    const match=pattern.exec(trimmed);
+    if(match&&match.index===0&&match[0].length===trimmed.length){
+     const offset=value.indexOf(trimmed);
+     return value.slice(0,offset)+to+value.slice(offset+trimmed.length);
+    }
+   }else if(typeof pattern==="string"&&pattern.toLocaleLowerCase()===trimmed.toLocaleLowerCase()){
+    const offset=value.indexOf(trimmed);
+    return value.slice(0,offset)+to+value.slice(offset+trimmed.length);
+   }
+  }
+  return value;
+ };
+ root.querySelectorAll("h1,h2,h3,label,button,a,summary,legend,figcaption,small,th,td,span,option,p,.lead,.muted,.empty,.notice,.success,.error,.pill").forEach(element=>{
   if(element.closest("[data-no-translate],.list-item,.notification-list,.person,.member-profile-summary,.member-profile-field"))return;
   const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT),nodes=[];
   while(walker.nextNode())nodes.push(walker.currentNode);
-  for(const node of nodes){let value=node.nodeValue;for(const [pattern,translation] of pairs)value=value.replace(pattern,translation);if(value!==node.nodeValue)node.nodeValue=value}
+  for(const node of nodes){const next=translateValue(node.nodeValue);if(next!==node.nodeValue)node.nodeValue=next}
  });
  root.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(input=>{
-  let value=input.placeholder;for(const [pattern,translation] of pairs)value=value.replace(pattern,translation);input.placeholder=value;
+  input.placeholder=translateValue(input.placeholder);
  });
 }
 let pageUiObserver=null;
@@ -123,8 +315,8 @@ function applyTheme(theme){
 function shell(){
  const isSuper=access.role==="super_admin",isPublic=access.role==="public";
  const roleLabel=isSuper?t("সুপার অ্যাডমিন","Super Admin"):t("সদস্য","Member");
- const nav=navItem("dashboard.html",t("হোম","Home"),"home")+navItem("rules.html",t("নিয়মাবলি","RULES"),"rules")+navItem("member-info.html",t("সদস্য তথ্য","MEMBER INFO"),"members")+navItem("data.html",t("তথ্য","DATA"),"data")+(isPublic?"":navItem("personal-due.html",t("ব্যক্তিগত বকেয়া","PERSONAL DUE"),"due")+navItem("proof.html",t("জমার প্রমাণ","PROOF"),"proof")+navItem("payment.html",t("পেমেন্ট","PAYMENT"),"payment")+(isSuper?navItem("admin.html",t("সুপার অ্যাডমিন","SUPER ADMIN"),"admin"):"")+(access.role==="member"?navItem("statement.html",t("আমার বিবরণী","MY STATEMENT"),"data")+navItem("member.html",t("আমার প্রোফাইল","MY PROFILE"),"profile"):""));
- const sidebarNav=isPublic?navItem("login.html",t("লগইন","LOGIN"),"profile"):navItem("personal-due.html",t("ব্যক্তিগত বকেয়া","PERSONAL DUE"),"due")+navItem("proof.html",t("জমার প্রমাণ","PROOF"),"proof")+navItem("payment.html",t("পেমেন্ট","PAYMENT"),"payment")+(isSuper?navItem("admin.html",t("সুপার অ্যাডমিন","SUPER ADMIN"),"admin"):"")+(access.role==="member"?navItem("statement.html",t("আমার বিবরণী","MY STATEMENT"),"data")+navItem("member.html",t("আমার প্রোফাইল","MY PROFILE"),"profile"):(isSuper?navItem("statement.html",t("আমার বিবরণী","MY STATEMENT"),"data"):""));
+ const nav=navItem("dashboard.html",t("হোম","Home"),"home")+navItem("rules.html",t("নিয়মাবলি","RULES"),"rules")+navItem("member-info.html",t("সদস্য তথ্য","MEMBER INFO"),"members")+navItem("data.html",t("তথ্য","DATA"),"data")+(isPublic?"":navItem("personal-due.html",t("জমা ও বকেয়া","DEPOSITS & DUE"),"due")+navItem("proof.html",t("জমার প্রমাণ","PROOF"),"proof")+navItem("payment.html",t("পেমেন্ট","PAYMENT"),"payment")+(isSuper?navItem("admin.html",t("সুপার অ্যাডমিন","SUPER ADMIN"),"admin"):"")+(access.role==="member"?navItem("statement.html",t("আমার বিবরণী","MY STATEMENT"),"data")+navItem("member.html",t("আমার প্রোফাইল","MY PROFILE"),"profile"):""));
+ const sidebarNav=isPublic?navItem("login.html",t("লগইন","LOGIN"),"profile"):navItem("personal-due.html",t("জমা ও বকেয়া","DEPOSITS & DUE"),"due")+navItem("proof.html",t("জমার প্রমাণ","PROOF"),"proof")+navItem("payment.html",t("পেমেন্ট","PAYMENT"),"payment")+(isSuper?navItem("admin.html",t("সুপার অ্যাডমিন","SUPER ADMIN"),"admin"):"")+(access.role==="member"?navItem("statement.html",t("আমার বিবরণী","MY STATEMENT"),"data")+navItem("member.html",t("আমার প্রোফাইল","MY PROFILE"),"profile"):(isSuper?navItem("statement.html",t("আমার বিবরণী","MY STATEMENT"),"data"):""));
  const exportMenu="";
  const sidebarTools=(isSuper?'<details class="export-menu sidebar-export-menu"><summary>'+t("ডাটা এক্সপোর্ট","EXPORT DATA")+'</summary><div class="export-menu-panel"><button type="button" data-export-action="full-xlsx">'+t("সম্পূর্ণ ওয়েবসাইট · Excel","Full website · Excel")+'</button><button type="button" data-export-action="full-docx">'+t("সম্পূর্ণ ওয়েবসাইট · Word","Full website · Word")+'</button></div></details>':"")+(access.role==="member"?'<a class="secondary sidebar-statement-button" href="statement.html">'+t("আমার বিবরণী PDF","MY STATEMENT PDF")+'</a>':"")+'<button class="secondary sidebar-install-button" id="sidebarInstallAppBtn" type="button">'+t("অ্যাপ ইনস্টল","Install App")+'</button>';
  const initialName=access.profile?.full_name||access.session.user.email?.split("@")[0]||roleLabel;
@@ -265,7 +457,7 @@ async function renderDashboard(){
  const activeLedgerContributions=contributionLedgerTotal(ledgerResult.data||[],activeMemberIds);
  const contributionDifference=activeLedgerContributions-totalMemberPaid;
  const reconciliationNotice=access.role==="super_admin"&&Math.abs(contributionDifference)>0.01
-  ?'<div class="error" role="alert"><strong>হিসাব মিলছে না — যাচাই প্রয়োজন</strong><p>Active member ledger ও DATA matrix-এর মধ্যে '+money(Math.abs(contributionDifference))+' পার্থক্য আছে। '+(contributionDifference>0?'Ledger-এ বেশি':'DATA matrix-এ বেশি')+'. DATA এবং Financial Ledger মিলিয়ে সংশোধন করুন।</p></div>'
+  ?'<div class="error" role="alert"><strong>'+t("হিসাব মিলছে না — যাচাই প্রয়োজন","Financial reconciliation issue — review required")+'</strong><p>'+t("সক্রিয় সদস্যদের হিসাবের খতিয়ান ও জমার তালিকার মধ্যে ","Between the active-member ledger and DATA matrix, ")+money(Math.abs(contributionDifference))+t(" পার্থক্য আছে। "," difference found. ")+(contributionDifference>0?t("খতিয়ানে বেশি","Higher in the ledger"):t("জমার তালিকায় বেশি","Higher in the DATA matrix"))+t(". DATA ও আর্থিক খতিয়ান মিলিয়ে সংশোধন করুন।",". Reconcile the DATA matrix and Financial Ledger.")+'</p></div>'
   :"";
 
  setPage('<p class="lead">'+t("কমিটির যাচাইকৃত আর্থিক সারসংক্ষেপ। সদস্যদের ব্যক্তিগত তথ্য এখানে প্রকাশ করা হয় না।","Verified committee-wide financial summary. Individual member details are not shown here.")+'</p>'+(access.role==="member"?'<div class="form-actions dashboard-statement-action"><a class="button" href="statement.html">'+icon("data")+' '+t("আমার স্টেটমেন্ট","My Statement")+'</a></div>':"")+reconciliationNotice+'<div class=\"grid\">'+
@@ -329,7 +521,7 @@ async function renderDue(){
   const rateMembers=rateResult.data||[];
   const rateHistory=new Map();
   (rateHistoryResult.data||[]).forEach(rate=>{if(!rateHistory.has(rate.member_id))rateHistory.set(rate.member_id,[]);rateHistory.get(rate.member_id).push(rate)});
-  const effectiveDefault="2027-01-01";
+  const effectiveDefault=today()>="2027-01-01"?today().slice(0,7)+"-01":"2027-01-01";
   const rateRows=(rateMembers||[]).map(m=>{
    const current= (rateHistory.get(m.id)||[]).filter(rate=>rate.effective_from<=effectiveDefault&&(!rate.effective_to||rate.effective_to>=effectiveDefault)).sort((a,b)=>String(b.effective_from).localeCompare(String(a.effective_from)))[0];
    const currentRate=Number(current?.monthly_amount??2000);
@@ -337,7 +529,7 @@ async function renderDue(){
   }).join("");
   rateEditor='<section class="section"><div class="section-head"><h2>মাসিক জমার হার সম্পাদনা</h2><span class="pill">Super Admin only</span></div><p class="muted small">প্রত্যেক সদস্যের মাসিক হার আলাদাভাবে দিন। একবার Save করলে সব পরিবর্তন একসঙ্গে সংরক্ষিত হবে।</p><div class="field due-effective-field"><label for="dueEffectiveFrom">কার্যকর হওয়ার তারিখ (মাসের ১ তারিখ)</label><input id="dueEffectiveFrom" type="date" min="2027-01-01" max="2031-12-01" value="'+effectiveDefault+'"></div><div class="table-wrap"><table class="due-rate-table"><thead><tr><th>Member ID</th><th>Name</th><th>Current rate (selected date)</th><th>New monthly rate</th></tr></thead><tbody>'+rateRows+'</tbody></table></div><div class="form-actions"><button type="button" id="saveDueRates">Save Changes</button><span id="dueRateStatus" class="muted small"></span></div></section>';
  }
- setPage("<h1>"+t("সদস্যদের জমা ও বকেয়া","Member deposits and dues")+"</h1>"+rateEditor+"<p class=\"lead\">"+t("সব সক্রিয় সদস্যের জমা ও বকেয়া দেখা যাচ্ছে। সদস্যরা শুধু দেখতে পারবেন; সম্পাদনা শুধু Super Admin করতে পারবেন।","All active members’ deposits and dues. Members have view-only access; only the Super Admin can edit.")+"</p><p class=\"small muted\">"+t("আগাম জমা Total Deposit-এ সঙ্গে সঙ্গে যোগ হবে; তবে Due কমবে সেই Accounting Month এ পৌঁছালে।","Advance payments are included in Total Deposit immediately; they reduce Due only when their accounting month arrives.")+"</p><section class=\"section\"><h2>"+t("মোট জমা","Total deposits")+"</h2><div class=\"table-wrap\"><table><thead><tr><th>Member ID</th><th>Member Name</th><th>Total Deposit</th></tr></thead><tbody>"+deposits+"<tr class=\"total-row\"><td colspan=\"2\">TOTAL</td><td>"+money(sumPaid)+"</td></tr></tbody></table></div></section><section class=\"section\"><h2>"+t("মোট বকেয়া","Total due")+"</h2><div class=\"table-wrap\"><table><thead><tr><th>Member ID</th><th>Member Name</th><th>Total Due</th></tr></thead><tbody>"+dues+"<tr class=\"total-row\"><td colspan=\"2\">TOTAL</td><td>"+money(sumDue)+"</td></tr></tbody></table></div><p class=\"small muted\">"+t("সবুজ: ৳২,০০০ পর্যন্ত · হলুদ: ৳২,০০০-এর বেশি থেকে ৳৫,০০০ পর্যন্ত · লাল: ৳৫,০০০-এর বেশি","Green: up to ৳2,000 · Yellow: above ৳2,000 to ৳5,000 · Red: above ৳5,000")+"</p></section>"+'<div class="notice">'+t("সবার জন্য ডিফল্ট মাসিক জমা ৳২,০০০। Super Admin প্রয়োজন হলে সদস্যভেদে হার পরিবর্তন করতে পারবেন; Due স্বয়ংক্রিয়ভাবে আপডেট হবে।","The default monthly contribution is ৳2,000 for every active member. The Super Admin can change each member’s rate; Due updates automatically.")+"</div>");
+ setPage("<h1>"+t("জমা ও বকেয়া","Deposits & Due")+"</h1>"+rateEditor+"<p class=\"lead\">"+t("সব সক্রিয় সদস্যের জমা ও বকেয়া দেখা যাচ্ছে। সদস্যরা শুধু দেখতে পারবেন; সম্পাদনা শুধু Super Admin করতে পারবেন।","All active members’ deposits and dues. Members have view-only access; only the Super Admin can edit.")+"</p><p class=\"small muted\">"+t("আগাম জমা Total Deposit-এ সঙ্গে সঙ্গে যোগ হবে; তবে Due কমবে সেই Accounting Month এ পৌঁছালে।","Advance payments are included in Total Deposit immediately; they reduce Due only when their accounting month arrives.")+"</p><section class=\"section\"><h2>"+t("মোট জমা","Total deposits")+"</h2><div class=\"table-wrap\"><table><thead><tr><th>Member ID</th><th>Member Name</th><th>Total Deposit</th></tr></thead><tbody>"+deposits+"<tr class=\"total-row\"><td colspan=\"2\">TOTAL</td><td>"+money(sumPaid)+"</td></tr></tbody></table></div></section><section class=\"section\"><h2>"+t("মোট বকেয়া","Total due")+"</h2><div class=\"table-wrap\"><table><thead><tr><th>Member ID</th><th>Member Name</th><th>Total Due</th></tr></thead><tbody>"+dues+"<tr class=\"total-row\"><td colspan=\"2\">TOTAL</td><td>"+money(sumDue)+"</td></tr></tbody></table></div><p class=\"small muted\">"+t("সবুজ: ৳২,০০০ পর্যন্ত · হলুদ: ৳২,০০০-এর বেশি থেকে ৳৫,০০০ পর্যন্ত · লাল: ৳৫,০০০-এর বেশি","Green: up to ৳2,000 · Yellow: above ৳2,000 to ৳5,000 · Red: above ৳5,000")+"</p></section>"+'<div class="notice">'+t("সবার জন্য ডিফল্ট মাসিক জমা ৳২,০০০। Super Admin প্রয়োজন হলে সদস্যভেদে হার পরিবর্তন করতে পারবেন; Due স্বয়ংক্রিয়ভাবে আপডেট হবে।","The default monthly contribution is ৳2,000 for every active member. The Super Admin can change each member’s rate; Due updates automatically.")+"</div>");
  if(access.role==="super_admin"){
   const dueDateInput=document.getElementById("dueEffectiveFrom");
   const refreshRateBaseline=()=>{
@@ -564,14 +756,14 @@ async function loadProofMonth(month,allProofs){
      card.append(image,details,cropButton);scanPreview.append(card);
     }
     preparedFiles=originals.map(file=>scanned.get(file)||file);
-    scanStatus.textContent="Preview ready · "+scanned.size+" image(s) processed. Upload করলে এই enhanced files সংরক্ষিত হবে।";
+    scanStatus.textContent=t("প্রিভিউ প্রস্তুত · "+scanned.size+"টি ছবি প্রক্রিয়াকরণ হয়েছে। আপলোড করলে উন্নত করা ছবিগুলো সংরক্ষিত হবে।","Preview ready · "+scanned.size+" images processed. The enhanced images will be saved when uploaded.");
    }catch(error){
-    console.error("Document scanner failed",error);preparedFiles=null;clearScanPreview();scanStatus.textContent="Scan করা যায়নি: "+(error.message||"Unknown error");toast("Scanner কাজ করেনি। Original files এখনো অপরিবর্তিত আছে।",true);
+    console.error("Document scanner failed",error);preparedFiles=null;clearScanPreview();scanStatus.textContent=t("স্ক্যান করা যায়নি: ","Scan failed: ")+(error.message||"Unknown error");toast(t("স্ক্যানার কাজ করেনি। মূল ফাইলগুলো অপরিবর্তিত আছে।","The scanner failed. Original files remain unchanged."),true);
    }finally{scanButton.disabled=false}
   });
   drop.addEventListener("dragover",event=>{event.preventDefault();drop.classList.add("dragover")});
   drop.addEventListener("dragleave",()=>drop.classList.remove("dragover"));
-  drop.addEventListener("drop",event=>{event.preventDefault();drop.classList.remove("dragover");if(event.dataTransfer?.files?.length){input.files=event.dataTransfer.files;drop.dataset.selected=event.dataTransfer.files.length+" file(s) selected";input.dispatchEvent(new Event("change",{bubbles:true}))}});
+  drop.addEventListener("drop",event=>{event.preventDefault();drop.classList.remove("dragover");if(event.dataTransfer?.files?.length){input.files=event.dataTransfer.files;drop.dataset.selected=t(event.dataTransfer.files.length+"টি ফাইল নির্বাচন করা হয়েছে.",event.dataTransfer.files.length+" file(s) selected");input.dispatchEvent(new Event("change",{bubbles:true}))}});
   input.addEventListener("change",()=>{drop.dataset.selected=input.files.length?input.files.length+" file(s) selected":""});
   form.addEventListener("submit",async event=>{
    event.preventDefault();const files=Array.from(input.files||[]);
@@ -596,7 +788,7 @@ async function loadProofMonth(month,allProofs){
     }catch(scannerError){
      console.warn("Automatic scanner unavailable; compressing images only",scannerError);
      uploadFiles=await Promise.all(files.map(file=>file.type.startsWith("image/")?optimizeImageFile(file,"document"):file));
-     scanStatus.textContent="Scanner পাওয়া যায়নি; ছবি compress করে upload হবে।";
+     scanStatus.textContent=t("স্ক্যানার পাওয়া যায়নি; ছবি সংকুচিত করে আপলোড হবে।","Scanner unavailable; images will be compressed before upload.");
     }
    }
    uploadFiles=await Promise.all(uploadFiles.map(file=>file.type.startsWith("image/")?optimizeImageFile(file,"document"):file));
@@ -604,7 +796,7 @@ async function loadProofMonth(month,allProofs){
    if(invalidProcessed){button.disabled=false;toast("প্রসেস করা ফাইলের ধরন বা সাইজ গ্রহণযোগ্য নয়: "+invalidProcessed.name,true);return}
    let success=0;
    for(const file of uploadFiles){
-    status.textContent=(success+1)+" / "+uploadFiles.length+" uploading…";
+    status.textContent=t((success+1)+" / "+uploadFiles.length+"টি আপলোড হচ্ছে…",(success+1)+" / "+uploadFiles.length+" uploading…");
     const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-80),path=month+"/"+crypto.randomUUID()+"-"+safeName;
     const {error:upError}=await supabase.storage.from("committee-proofs").upload(path,file,{upsert:false,contentType:file.type});
     if(upError){toast(file.name+": "+upError.message,true);continue}
@@ -612,9 +804,9 @@ async function loadProofMonth(month,allProofs){
     if(rowError){await supabase.storage.from("committee-proofs").remove([path]);toast(file.name+": "+rowError.message,true);continue}
     success++;
    }
-   status.textContent=success+" / "+uploadFiles.length+" uploaded";
+   status.textContent=t(success+" / "+uploadFiles.length+"টি আপলোড হয়েছে।",success+" / "+uploadFiles.length+" uploaded");
    preparedFiles=null;clearScanPreview();
-   toast(success+"টি ফাইল আপলোড হয়েছে।");await renderProofs();[...document.querySelectorAll("[data-proof-month]")].find(button=>button.dataset.proofMonth===month)?.click();
+   toast(t(success+"টি ফাইল আপলোড হয়েছে।",success+" file(s) uploaded."));await renderProofs();[...document.querySelectorAll("[data-proof-month]")].find(button=>button.dataset.proofMonth===month)?.click();
   });
  }
 }async function renderPayment(){
@@ -714,10 +906,10 @@ async function loadProofMonth(month,allProofs){
  if(history.error)throw history.error;
  const dueNote=dueConfigured
   ? (dueAmount>0
-    ? "বর্তমান বকেয়া "+money(dueAmount)+"। Amount আগে থেকেই পূরণ করা হয়েছে; প্রয়োজনে পরিবর্তন করতে পারবেন।"
-    : "বর্তমানে কোনো বকেয়া নেই। অগ্রিম জমা দিতে চাইলে Amount লিখুন।")
-  : "বর্তমান Due হিসাব পাওয়া যায়নি। Amount নিজে লিখুন।";
- setPage(base+'<section class="section"><h2>Payment submission</h2><div class="notice">'+esc(dueNote)+'</div><form id="paymentSubmitForm" class="form-grid"><div class="field"><label>Amount (৳)</label><input name="amount" type="number" min=".01" step=".01" value="'+(dueAmount>0?dueAmount.toFixed(2):"")+'" placeholder="টাকার পরিমাণ লিখুন" required><button type="button" class="secondary" data-copy-payment-amount>Amount কপি করুন</button></div><div class="field"><label>Payment method</label><select name="method" required>'+activeMethods.map(m=>'<option value="'+esc(m.method)+'">'+esc(m.method.toUpperCase())+'</option>').join("")+'</select></div><div class="field"><label>Payment date</label><input name="date" type="date" max="'+today()+'" value="'+today()+'" required></div><div class="field"><label>Transaction ID</label><input name="reference" maxlength="100" autocomplete="off" required></div><div class="field"><label>Sender-এর শেষ ৪ ডিজিট অথবা সম্পূর্ণ ফোন নম্বর</label><input name="sender_identifier" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="শেষ ৪ ডিজিট / 01XXXXXXXXX" required><small class="muted">যেকোনো একটি দিলেই হবে।</small></div><div class="form-actions"><button type="submit">Submit for verification</button></div></form></section><section class="section"><h2>Your payment history</h2><div class="list">'+(history.data.map(p=>{const statusLabel=({pending:"যাচাই অপেক্ষমাণ",approved:"অনুমোদিত",rejected:"বাতিল"})[p.status]||p.status;return '<article class="list-item"><div class="row"><strong>'+money(p.amount)+'</strong><span class="pill">'+esc(statusLabel)+'</span></div><p>'+esc(p.payment_method||"")+' · '+esc(p.payment_date)+' · '+esc(p.reference_no)+'</p><p>Receipt No.: <strong>'+esc(p.receipt_no||"—")+'</strong></p><p>Sender: '+esc(p.sender_identifier||"—")+'</p><small>'+esc(p.admin_note||"")+'</small><div class="form-actions"><button type="button" class="secondary" data-print-payment-receipt data-receipt="'+esc(p.receipt_no||"")+'" data-member="'+esc(member.full_name||member.member_no||"Member")+'" data-amount="'+esc(money(p.amount))+'" data-method="'+esc(p.payment_method||"")+'" data-date="'+esc(p.payment_date)+'" data-reference="'+esc(p.reference_no||"")+'" data-sender="'+esc(String(p.sender_identifier||"").length>4?"••••"+String(p.sender_identifier).slice(-4):p.sender_identifier||"—")+'" data-status="'+esc(statusLabel)+'">Receipt / Print</button></div></article>'}).join("")||empty("কোনো Payment submission নেই।"))+'</div></section>');
+    ? t("বর্তমান বকেয়া ","Current due ")+money(dueAmount)+t("। টাকার পরিমাণ আগে থেকেই পূরণ করা হয়েছে; প্রয়োজনে পরিবর্তন করতে পারবেন।",". The amount is prefilled; you can change it if needed.")
+    : t("বর্তমানে কোনো বকেয়া নেই। অগ্রিম জমা দিতে চাইলে টাকার পরিমাণ লিখুন।","There is no current due. Enter an amount if you want to make an advance deposit."))
+  : t("বর্তমান বকেয়ার হিসাব পাওয়া যায়নি। টাকার পরিমাণ নিজে লিখুন।","The current due could not be calculated. Enter the amount manually.");
+ setPage(base+'<section class="section"><h2>Payment submission</h2><div class="notice">'+esc(dueNote)+'</div><form id="paymentSubmitForm" class="form-grid"><div class="field"><label>Amount (৳)</label><input name="amount" type="number" min=".01" step=".01" value="'+(dueAmount>0?dueAmount.toFixed(2):"")+'" placeholder="টাকার পরিমাণ লিখুন" required><button type="button" class="secondary" data-copy-payment-amount>'+t("টাকার পরিমাণ কপি করুন","Copy amount")+'</button></div><div class="field"><label>Payment method</label><select name="method" required>'+activeMethods.map(m=>'<option value="'+esc(m.method)+'">'+esc(m.method.toUpperCase())+'</option>').join("")+'</select></div><div class="field"><label>Payment date</label><input name="date" type="date" max="'+today()+'" value="'+today()+'" required></div><div class="field"><label>Transaction ID</label><input name="reference" maxlength="100" autocomplete="off" required></div><div class="field"><label>Sender-এর শেষ ৪ ডিজিট অথবা সম্পূর্ণ ফোন নম্বর</label><input name="sender_identifier" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="শেষ ৪ ডিজিট / 01XXXXXXXXX" required><small class="muted">যেকোনো একটি দিলেই হবে।</small></div><div class="form-actions"><button type="submit">Submit for verification</button></div></form></section><section class="section"><h2>Your payment history</h2><div class="list">'+(history.data.map(p=>{const statusLabel=({pending:"যাচাই অপেক্ষমাণ",approved:"অনুমোদিত",rejected:"বাতিল"})[p.status]||p.status;return '<article class="list-item"><div class="row"><strong>'+money(p.amount)+'</strong><span class="pill">'+esc(statusLabel)+'</span></div><p>'+esc(p.payment_method||"")+' · '+esc(p.payment_date)+' · '+esc(p.reference_no)+'</p><p>Receipt No.: <strong>'+esc(p.receipt_no||"—")+'</strong></p><p>Sender: '+esc(p.sender_identifier||"—")+'</p><small>'+esc(p.admin_note||"")+'</small><div class="form-actions"><button type="button" class="secondary" data-print-payment-receipt data-receipt="'+esc(p.receipt_no||"")+'" data-member="'+esc(member.full_name||member.member_no||"Member")+'" data-amount="'+esc(money(p.amount))+'" data-method="'+esc(p.payment_method||"")+'" data-date="'+esc(p.payment_date)+'" data-reference="'+esc(p.reference_no||"")+'" data-sender="'+esc(String(p.sender_identifier||"").length>4?"••••"+String(p.sender_identifier).slice(-4):p.sender_identifier||"—")+'" data-status="'+esc(statusLabel)+'">Receipt / Print</button></div></article>'}).join("")||empty("কোনো Payment submission নেই।"))+'</div></section>');
  document.querySelectorAll("[data-select-payment-method]").forEach(button=>button.addEventListener("click",()=>{
   const methodSelect=document.querySelector('#paymentSubmitForm select[name="method"]');
   if(methodSelect)methodSelect.value=button.dataset.selectPaymentMethod;
@@ -728,9 +920,9 @@ async function loadProofMonth(month,allProofs){
   const senderIdentifier=normalizeDigits(fd.get("sender_identifier")||"").trim().replace(/[\s-]/g,"");
   const normalizedReference=normalizeDigits(fd.get("reference")||"").trim();
   const validSenderIdentifier=/^(?:\d{4}|(?:\+?88)?01[3-9]\d{8})$/.test(senderIdentifier);
-  if(!(amount>0)||!reference||!validSenderIdentifier){toast("সঠিক Amount, Transaction ID এবং Sender-এর শেষ ৪ ডিজিট অথবা সম্পূর্ণ ফোন নম্বর দিন।");return}
+  if(!(amount>0)||!reference||!validSenderIdentifier){toast(t("সঠিক টাকার পরিমাণ, লেনদেন নম্বর এবং প্রেরকের শেষ ৪ সংখ্যা অথবা সম্পূর্ণ ফোন নম্বর দিন।","Enter a valid amount, transaction ID, and the sender’s last 4 digits or full phone number."));return}
   const {error}=await supabase.from("payment_submissions").insert({member_id:member.id,submitted_by:access.session.user.id,amount,payment_date:fd.get("date"),payment_method:fd.get("method"),reference_no:normalizedReference,sender_identifier:senderIdentifier,status:"pending"});
-  if(error){toast(error.code==="23505"?"এই Transaction ID আগে জমা দেওয়া হয়েছে।":error.message,true)}else{toast("Payment যাচাইয়ের জন্য জমা হয়েছে।");renderPayment()}
+  if(error){toast(error.code==="23505"?t("এই লেনদেন নম্বর আগে জমা দেওয়া হয়েছে।","This transaction ID has already been submitted."):error.message,true)}else{toast(t("পেমেন্ট যাচাইয়ের জন্য জমা হয়েছে।","Payment submitted for verification."));renderPayment()}
  });
 }
 async function renderProfile(){
@@ -852,10 +1044,10 @@ async function renderPendingPrivateDocuments(){
 }
 async function renderAdmin(){
  if(access.role!=="super_admin"){setPage('<h1>Super Admin</h1>'+empty("এই পেজে শুধু Super Admin প্রবেশ করতে পারবেন।"));return}
- setPage('<h1>Super Admin Control Panel</h1><p class="lead">সব কমিটি ডেটা, আর্থিক লেনদেন, সদস্য, প্রমাণপত্র ও নোটিশ এখান থেকে নিয়ন্ত্রণ করো।</p><div class="notice">সমিতির হিসাব ১ জানুয়ারি ২০২৭ থেকে। Opening balance দিতে হলে New Financial Transaction-এ Opening balance নির্বাচন করে Cash, Bank ও Investment-এর প্রতিটি প্রাথমিক অঙ্ক আলাদাভাবে এন্ট্রি করুন। এরপর সব পরিবর্তন ledger-এ সংরক্ষিত হবে।</div><section class="section"><h2>Login Account তৈরি/সেট</h2><form id="loginAccountForm"><div class="form-grid"><div class="field"><label>Active member</label><select id="loginAccountMember" required><option value="">সদস্য নির্বাচন করো</option></select></div><div class="field"><label>Login Gmail / Email</label><input id="loginAccountEmail" type="email" autocomplete="off" required placeholder="সদস্যের Gmail লিখুন"></div></div><div class="form-actions"><button type="submit" id="loginAccountButton">Login ID তৈরি / Temporary Password সেট</button></div></form><div id="loginAccountResult"></div><p class="muted small">শুধু Active member নির্বাচন করুন। নতুন Account তৈরি হবে, অথবা আগে তৈরি কিন্তু কখনো Login না করা Account-এর Temporary Password সেট হবে। Password একবারই দেখানো হবে—কপি করে সদস্যকে দিন। সদস্য পরে Profile থেকে Password পরিবর্তন করতে পারবে।</p></section><section class="section"><h2>মাসিক জমার হার নির্ধারণ/পরিবর্তন</h2><form id="rateForm"><div class="form-grid"><div class="field"><label>Active member</label><select id="rateMember" name="member_id" required><option value="">সদস্য নির্বাচন</option></select></div><div class="field"><label>মাসিক জমা (৳)</label><input name="amount" type="number" min=".01" step=".01" required></div><div class="field"><label>কার্যকর হবে (মাসের ১ তারিখ)</label><input name="effective_from" type="date" min="2027-01-01" max="2031-12-01" required></div></div><div class="form-actions"><button type="submit">জমার হার সংরক্ষণ</button></div></form><p class="muted small">আগের হার স্বয়ংক্রিয়ভাবে আগের মাসের শেষ দিনে বন্ধ হবে। কার্যকর তারিখ অবশ্যই মাসের ১ তারিখ হতে হবে।</p></section><section class="section" id="financial-entry"><h2>নতুন আর্থিক লেনদেন</h2><p class="muted small">Hand Cash, Bank বা Investment-এর প্রাথমিক ব্যালেন্স দিতে Opening balance নির্বাচন করুন। পরবর্তী জমা/উত্তোলন/ব্যয়ও এখানেই যোগ হবে। পুরোনো লেনদেন নিচের Financial Ledger থেকে সংশোধন করুন; DATA Matrix-এর জমা DATA পেজ থেকে সম্পাদনা করুন।</p><form id="transactionForm"><div class="form-grid"><div class="field"><label>লেনদেনের ধরন</label><select name="type"><option value="opening_balance">Opening balance</option><option value="contribution">Member contribution</option><option value="withdrawal">Withdrawal</option><option value="expense">Expense</option><option value="other_income">Other income</option><option value="investment_profit">Investment profit</option><option value="investment_loss">Investment loss</option><option value="transfer">Account transfer</option></select></div><div class="field"><label>Amount (৳)</label><input name="amount" type="number" min=".01" step=".01" required></div><div class="field"><label>তারিখ</label><input name="date" type="date" value="2027-01-01" min="2027-01-01" max="2031-12-31" required></div><div class="field"><label>Account</label><select name="account"><option value="cash">Cash</option><option value="bank">Bank</option><option value="investment">Investment</option></select></div><div class="field"><label>Transfer destination (transfer হলে)</label><select name="destination"><option value="bank">Bank</option><option value="cash">Cash</option><option value="investment">Investment</option></select></div><div class="field"><label>সদস্য (ঐচ্ছিক; Contribution-এ বাধ্যতামূলক)</label><select name="member_id" id="transactionMember"><option value="">Select member</option></select></div><div class="field"><label>বিবরণ</label><input name="description" required></div><div class="field"><label>Reference No</label><input name="reference_no"></div></div><div class="form-actions"><button type="submit">লেনদেন সংরক্ষণ</button></div></form></section><section class="section"><h2>মাসিক প্রমাণপত্র</h2><p>মাস নির্বাচন করে Proof পেজে এক বা একাধিক ছবি/PDF Drop অথবা Browse করে আপলোড করুন।</p></section><section class="section"><h2>নোটিশ প্রকাশ</h2><form id="noticeForm"><div class="form-grid"><div class="field"><label>শিরোনাম</label><input name="title" required maxlength="180"></div><div class="field"><label>ধরন</label><select name="type"><option value="general">সাধারণ</option><option value="meeting">সভা</option><option value="reminder">স্মরণবার্তা</option></select></div><div class="field"><label>সভা হলে তারিখ ও সময়</label><input name="meeting_at" type="datetime-local"></div></div><div class="field" style="margin-top:12px"><label>বিস্তারিত</label><textarea name="body" required maxlength="5000"></textarea></div><div class="form-actions"><button type="submit">সবার জন্য প্রকাশ</button></div></form></section><section class="section"><h2>প্রকাশিত নোটিশ সম্পাদনা</h2><div id="adminNoticeEditor" class="list">লোড হচ্ছে…</div></section><section class="section"><h2>Pending Google Form registrations</h2><div id="pendingMembers" class="list"></div></section><section class="section"><h2>Pending website signups</h2><p class="muted small">সদস্যরা নিজেরা অ্যাকাউন্ট তৈরি করলে এখানে দেখা যাবে। Google Form-এর সঙ্গে একই Email মিললে Super Admin Approval-এর পর সদস্য Login করতে পারবে। Email Verification আলাদা করে করতে হবে না।</p><div id="pendingSignups" class="list">'+empty("লোড হচ্ছে…")+'</div></section><section class="section"><h2>Pending profile changes</h2><div id="pendingRequests" class="list">'+empty("লোড হচ্ছে…")+'</div></section><section class="section"><h2>Pending private ID documents</h2><div id="pendingDocuments" class="list">'+empty("লোড হচ্ছে…")+'</div></section><section class="section"><h2>সদস্য তালিকা</h2><div id="adminMembers" class="table-wrap"></div></section><section class="section" id="financial-ledger"><h2>সাম্প্রতিক লেনদেন</h2><div id="adminTransactions" class="table-wrap"></div></section>');
+ setPage('<h1>Super Admin Control Panel</h1><p class="lead">সব কমিটি ডেটা, আর্থিক লেনদেন, সদস্য, প্রমাণপত্র ও নোটিশ এখান থেকে নিয়ন্ত্রণ করো।</p><div class="notice">সমিতির হিসাব ১ জানুয়ারি ২০২৭ থেকে। Opening balance দিতে হলে New Financial Transaction-এ Opening balance নির্বাচন করে Cash, Bank ও Investment-এর প্রতিটি প্রাথমিক অঙ্ক আলাদাভাবে এন্ট্রি করুন। এরপর সব পরিবর্তন ledger-এ সংরক্ষিত হবে।</div><section class="section"><h2>Login Account তৈরি/সেট</h2><form id="loginAccountForm"><div class="form-grid"><div class="field"><label>Active member</label><select id="loginAccountMember" required><option value="">সদস্য নির্বাচন করো</option></select></div><div class="field"><label>Login Gmail / Email</label><input id="loginAccountEmail" type="email" autocomplete="off" required placeholder="সদস্যের Gmail লিখুন"></div></div><div class="form-actions"><button type="submit" id="loginAccountButton">Login ID তৈরি / Temporary Password সেট</button></div></form><div id="loginAccountResult"></div><p class="muted small">শুধু Active member নির্বাচন করুন। নতুন Account তৈরি হবে, অথবা আগে তৈরি কিন্তু কখনো Login না করা Account-এর Temporary Password সেট হবে। Password একবারই দেখানো হবে—কপি করে সদস্যকে দিন। সদস্য পরে Profile থেকে Password পরিবর্তন করতে পারবে।</p></section><section class="section" id="financial-entry"><h2>নতুন আর্থিক লেনদেন</h2><p class="muted small">Hand Cash, Bank বা Investment-এর প্রাথমিক ব্যালেন্স দিতে Opening balance নির্বাচন করুন। পরবর্তী জমা/উত্তোলন/ব্যয়ও এখানেই যোগ হবে। পুরোনো লেনদেন নিচের Financial Ledger থেকে সংশোধন করুন; DATA Matrix-এর জমা DATA পেজ থেকে সম্পাদনা করুন।</p><form id="transactionForm"><div class="form-grid"><div class="field"><label>লেনদেনের ধরন</label><select name="type"><option value="opening_balance">Opening balance</option><option value="contribution">Member contribution</option><option value="withdrawal">Withdrawal</option><option value="expense">Expense</option><option value="other_income">Other income</option><option value="investment_profit">Investment profit</option><option value="investment_loss">Investment loss</option><option value="transfer">Account transfer</option></select></div><div class="field"><label>Amount (৳)</label><input name="amount" type="number" min=".01" step=".01" required></div><div class="field"><label>তারিখ</label><input name="date" type="date" value="2027-01-01" min="2027-01-01" max="2031-12-31" required></div><div class="field"><label>Account</label><select name="account"><option value="cash">Cash</option><option value="bank">Bank</option><option value="investment">Investment</option></select></div><div class="field"><label>Transfer destination (transfer হলে)</label><select name="destination"><option value="bank">Bank</option><option value="cash">Cash</option><option value="investment">Investment</option></select></div><div class="field"><label>সদস্য (ঐচ্ছিক; Contribution-এ বাধ্যতামূলক)</label><select name="member_id" id="transactionMember"><option value="">Select member</option></select></div><div class="field"><label>বিবরণ</label><input name="description" required></div><div class="field"><label>Reference No</label><input name="reference_no"></div></div><div class="form-actions"><button type="submit">লেনদেন সংরক্ষণ</button></div></form></section><section class="section"><h2>মাসিক প্রমাণপত্র</h2><p>মাস নির্বাচন করে Proof পেজে এক বা একাধিক ছবি/PDF Drop অথবা Browse করে আপলোড করুন।</p></section><section class="section"><h2>নোটিশ প্রকাশ</h2><form id="noticeForm"><div class="form-grid"><div class="field"><label>শিরোনাম</label><input name="title" required maxlength="180"></div><div class="field"><label>ধরন</label><select name="type"><option value="general">সাধারণ</option><option value="meeting">সভা</option><option value="reminder">স্মরণবার্তা</option></select></div><div class="field"><label>সভা হলে তারিখ ও সময়</label><input name="meeting_at" type="datetime-local"></div></div><div class="field" style="margin-top:12px"><label>বিস্তারিত</label><textarea name="body" required maxlength="5000"></textarea></div><div class="form-actions"><button type="submit">সবার জন্য প্রকাশ</button></div></form></section><section class="section"><h2>প্রকাশিত নোটিশ সম্পাদনা</h2><div id="adminNoticeEditor" class="list">লোড হচ্ছে…</div></section><section class="section"><h2>Pending Google Form registrations</h2><div id="pendingMembers" class="list"></div></section><section class="section"><h2>Pending website signups</h2><p class="muted small">সদস্যরা নিজেরা অ্যাকাউন্ট তৈরি করলে এখানে দেখা যাবে। Google Form-এর সঙ্গে একই Email মিললে Super Admin Approval-এর পর সদস্য Login করতে পারবে। Email Verification আলাদা করে করতে হবে না।</p><div id="pendingSignups" class="list">'+empty("লোড হচ্ছে…")+'</div></section><section class="section"><h2>Pending profile changes</h2><div id="pendingRequests" class="list">'+empty("লোড হচ্ছে…")+'</div></section><section class="section"><h2>Pending private ID documents</h2><div id="pendingDocuments" class="list">'+empty("লোড হচ্ছে…")+'</div></section><section class="section"><h2>সদস্য তালিকা</h2><div id="adminMembers" class="table-wrap"></div></section><section class="section" id="financial-ledger"><h2>সাম্প্রতিক লেনদেন</h2><div id="adminTransactions" class="table-wrap"></div></section>');
  const auditSection=document.createElement("section");
  auditSection.className="section";
- auditSection.innerHTML='<h2>Admin Change Audit · সর্বশেষ ৫০টি</h2><div id="adminChangeAudit" class="table-wrap"><div class="empty">লোড হচ্ছে…</div></div>';
+ auditSection.innerHTML='<h2>Admin Change Audit</h2><div class="form-actions"><button type="button" id="toggleAdminChangeAudit" aria-expanded="false">'+t("পরিবর্তনের ইতিহাস দেখুন · সর্বশেষ ৫০টি","View change history · latest 50")+'</button></div><div id="adminChangeAudit" class="table-wrap" hidden></div>';
  document.getElementById("pageContent").append(auditSection);
  const [membersResult,signupResult,txResult,pendingResult,noticeRowsResult]=await Promise.all([
   supabase.from("members").select("id,member_no,full_name,phone,email,status,monthly_contribution,contribution_start_date,auth_user_id").order("member_no"),
@@ -918,9 +1110,6 @@ async function renderAdmin(){
    return '<article class="list-item"><div class="row"><strong>'+esc(m.member_no||"New applicant")+' · '+esc(m.full_name||"নাম পাওয়া যায়নি")+'</strong><span class="pill">Pending · Google Form</span></div><p class="muted small">'+esc(m.phone||"")+' '+esc(m.email||"")+'</p><p class="muted small">'+(hasSignup?'Website signup পাওয়া গেছে—উপরের Pending website signups অংশ থেকে অনুমোদন করুন।':'Approval-এর পর Admin Login Account তৈরি করে দিতে পারবেন; সদস্য চাইলে নিজেও Signup করতে পারবেন।')+'</p><a class="button secondary" href="member-profile.html?id='+encodeURIComponent(m.id)+'">প্রোফাইল দেখুন</a></article>';
   }).join(""):empty("কোনো Pending Google Form registration নেই।");
  }
- const rateSelect=document.getElementById("rateMember");
- members.filter(m=>m.status==="active").forEach(m=>{const o=document.createElement("option");o.value=m.id;o.textContent=(m.member_no||"")+" · "+m.full_name;rateSelect.append(o)});
- document.getElementById("rateForm").addEventListener("submit",async e=>{e.preventDefault();const d=new FormData(e.currentTarget),effective=d.get("effective_from");if(new Date(effective+"T00:00:00").getDate()!==1){toast("কার্যকর তারিখ মাসের ১ তারিখ হতে হবে।");return}const {error}=await supabase.rpc("set_member_contribution_rate",{p_member_id:rateSelect.value,p_amount:Number(d.get("amount")),p_effective_from:effective});if(error)toast(error.message);else{toast("মাসিক জমার হার সংরক্ষিত হয়েছে।");renderAdmin()}});
  const memberSelect=document.getElementById("transactionMember");
  members.forEach(m=>{const o=document.createElement("option");o.value=m.id;o.textContent=(m.member_no||"")+(m.member_no?" · ":"")+m.full_name;memberSelect.append(o)});
  document.getElementById("adminMembers").innerHTML='<table><thead><tr><th>Member ID</th><th>Name</th><th>Status</th><th>Monthly</th><th>Start</th><th>Login link</th><th>Action</th></tr></thead><tbody>'+members.map(m=>'<tr><td>'+esc(m.member_no||"—")+'</td><td>'+esc(m.full_name)+'</td><td>'+esc(m.status)+'</td><td>'+esc(m.monthly_contribution?money(m.monthly_contribution):"৳2,000 (default)")+'</td><td>'+esc(m.contribution_start_date||"—")+'</td><td>'+((m.auth_user_id)?'<span class="pill">Linked</span>':'<span class="pill">Not linked</span>')+'</td><td><button type="button" class="danger" data-remove-member="'+esc(m.id)+'" data-member-no="'+esc(m.member_no||"")+'" data-member-name="'+esc(m.full_name||"")+'">Remove Member</button></td></tr>').join("")+'</tbody></table>';
@@ -1018,20 +1207,32 @@ async function renderAdmin(){
  }
  await renderPendingPrivateDocuments();
  const auditBox=document.getElementById("adminChangeAudit");
- if(auditBox){
-  const {data:auditRows,error:auditError}=await supabase.from("admin_change_audit").select("id,table_name,record_id,operation,old_record,new_record,changed_by,changed_at").order("changed_at",{ascending:false}).limit(50);
-  if(auditError){auditBox.innerHTML=empty("Audit log লোড করা যায়নি: "+auditError.message)}
-  else if(!auditRows?.length){auditBox.innerHTML=empty("এখনো কোনো Admin change record নেই।")}
-  else{
-   auditBox.innerHTML='<table><thead><tr><th>সময়</th><th>Table</th><th>Action</th><th>Record</th><th>Changed fields / Details</th><th>Actor</th></tr></thead><tbody>'+auditRows.map(a=>{
+ const auditToggle=document.getElementById("toggleAdminChangeAudit");
+ let auditLoaded=false;
+ auditToggle?.addEventListener("click",async()=>{
+  if(!auditBox)return;
+  const opening=auditBox.hidden;
+  auditBox.hidden=!opening;
+  auditToggle.setAttribute("aria-expanded",String(opening));
+  auditToggle.textContent=opening?"Audit বন্ধ করুন":"Audit দেখুন · সর্বশেষ ৫০টি";
+  if(!opening||auditLoaded)return;
+  auditToggle.disabled=true;
+  auditBox.innerHTML=empty(t("পরিবর্তনের ইতিহাস লোড হচ্ছে…","Loading change history…"));
+  try{
+   const {data:auditRows,error:auditError}=await supabase.from("admin_change_audit").select("id,table_name,record_id,operation,old_record,new_record,changed_by,changed_at").order("changed_at",{ascending:false}).limit(50);
+   if(auditError)throw auditError;
+   if(!auditRows?.length)auditBox.innerHTML=empty(t("এখনো কোনো অ্যাডমিন পরিবর্তনের রেকর্ড নেই।","No admin change records yet."));
+   else auditBox.innerHTML='<table><thead><tr><th>সময়</th><th>Table</th><th>Action</th><th>Record</th><th>Changed fields / Details</th><th>Actor</th></tr></thead><tbody>'+auditRows.map(a=>{
     const before=a.old_record||{},after=a.new_record||{};
     const keys=[...new Set([...Object.keys(before),...Object.keys(after)])].filter(key=>JSON.stringify(before[key])!==JSON.stringify(after[key]));
     const diff=Object.fromEntries(keys.map(key=>[key,{before:before[key]??null,after:after[key]??null}]));
     const details=keys.length?diff:(a.operation==="INSERT"?after:before);
     return '<tr><td>'+esc(new Date(a.changed_at).toLocaleString())+'</td><td>'+esc(a.table_name)+'</td><td>'+esc(a.operation)+'</td><td>'+esc(a.record_id||"—")+'</td><td><details><summary>'+esc(keys.slice(0,6).join(", ")||"Record details")+'</summary><pre>'+esc(JSON.stringify(details,null,2))+'</pre></details></td><td>'+esc(a.changed_by||"System / Service")+'</td></tr>';
    }).join("")+'</tbody></table>';
-  }
- }
+   auditLoaded=true;
+  }catch(error){auditBox.innerHTML=empty(t("পরিবর্তনের ইতিহাস লোড করা যায়নি: ","Could not load change history: ")+(error.message||"Unknown error"))}
+  finally{auditToggle.disabled=false}
+ });
  document.getElementById("transactionForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const d=new FormData(e.currentTarget);

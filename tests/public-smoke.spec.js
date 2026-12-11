@@ -21,6 +21,8 @@ test("Login screen loads and exposes required controls", async ({ page }) => {
 test("Unauthenticated visitor cannot enter the authenticated dashboard", async ({ page }) => {
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") console.log("BROWSER_CONSOLE_ERROR", message.text()); });
+  page.on("requestfailed", request => console.log("BROWSER_REQUEST_FAILED", request.url(), request.failure()?.errorText));
 
   await page.goto(`${baseURL}/dashboard.html`, { waitUntil: "domcontentloaded" });
   await expect(page).toHaveURL(/\/login(?:\.html)?(?:$|[?#])/, { timeout: 25000 });
@@ -39,12 +41,15 @@ test("Unauthenticated visitor can view aggregate-only public Data", async ({ pag
   await expect(page.locator("#publicData")).not.toContainText("Member ID");
   expect(pageErrors, "Public Data page JavaScript errors detected").toEqual([]);
 
+  await expect(page.locator(".public-mobile-nav a[href='data.html']")).toHaveCount(1);
   if ((page.viewportSize()?.width || 9999) <= 600) {
+    await expect(page.locator(".public-mobile-nav")).toBeVisible();
     await page.locator(".public-more-button").click();
   } else {
     await page.locator("#siteMenu").click();
   }
-  await expect(page.locator("#siteNav")).toContainText("DATA");
+  await expect(page.locator(".public-drawer")).toBeVisible();
+  await expect(page.locator(".public-drawer-nav a[href='login.html']")).toContainText(/LOGIN|লগইন/);
   await page.screenshot({ path: `playwright-release-results/public-data-${page.viewportSize()?.width || "unknown"}.png`, fullPage: true });
 });
 

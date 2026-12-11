@@ -9,6 +9,7 @@ const copy={
  en:{brandBn:"Friends Future Vision Forever",title:"Member Login",intro:"Sign in securely with your approved account.",emailLabel:"Email address",emailPlaceholder:"Your registered email",passwordLabel:"Password",passwordPlaceholder:"Your password",loginButton:"Sign in →",security:"Access is restricted to approved members and the Super Admin.",privacy:"Do not share your login credentials with anyone.",newMember:"New member?",forgot:"Forgot password?",resendVerification:"Didn’t receive the verification email? Resend",emailRequired:"Enter your registered email first.",resetSent:"Recovery code sent.",resetTitle:"Set a new password",resetIntro:"Enter the 6-digit code sent to your email, then choose a new password.",newPasswordLabel:"New password",confirmPasswordLabel:"Confirm new password",savePassword:"Verify code and update password",createAccount:"Create an account",toggle:"বাংলা",checking:"Checking…",service:"Login service is not configured.",loginError:"Unable to sign in. Check your details and try again.",emailNotConfirmed:"Your email is not verified yet. Open the latest verification or invitation link from your Inbox/Spam folder.",invalidCredentials:"The email or password is incorrect. Check your details and try again.",resetRateLimited:"For security, email requests are temporarily rate-limited. Wait a little before trying again.",verificationSent:"If this email has an unverified signup, a verification link has been sent. Check Inbox/Spam.",resendFailed:"Could not resend the verification email. Check the email address and try again later.",pending:"Your account is awaiting Super Admin approval.",rejected:"This application was not approved. Please contact the Super Admin.",pendingVerified:"Your email is verified. Your account is now awaiting Super Admin approval.",noAccess:"This account does not have committee access."}
 };
 function tr(key){return copy[lang][key]||copy.bn[key]||key}
+const bilingual=(bn,en)=>lang==="bn"?bn:en;
 function show(key){msg.textContent=tr(key);msg.style.display="block"}
 function renderLanguage(){
  document.documentElement.lang=lang;try{localStorage.setItem("ffv-lang",lang)}catch{}
@@ -20,7 +21,23 @@ function renderLanguage(){
  document.getElementById("languageToggle").setAttribute("aria-label",lang==="bn"?"Switch language to English":"বাংলা ভাষায় পরিবর্তন করুন");
  document.getElementById("languageToggle").title=lang==="bn"?"Switch language to English":"বাংলা ভাষায় পরিবর্তন করুন";
  document.querySelectorAll("#resetPanel [data-i18n]").forEach(node=>{node.textContent=tr(node.dataset.i18n)});
- document.title=lang==="bn"?"সদস্য লগইন | Friends Future Vision Forever":"Member Login | Friends Future Vision Forever";
+ const required=document.getElementById("mandatoryPasswordPanel");
+  if(required){
+   required.querySelector("h1").textContent=bilingual("প্রথম লগইনে নতুন পাসওয়ার্ড সেট করুন","Set a new password on first sign-in");
+   required.querySelector("p").textContent=bilingual("সুপার অ্যাডমিন দেওয়া অস্থায়ী পাসওয়ার্ডের বদলে নিজের নতুন পাসওয়ার্ড সেট করুন।","Replace the temporary password provided by the Super Admin with your own password.");
+   required.querySelector('label[for="requiredNewPassword"]').textContent=bilingual("নতুন পাসওয়ার্ড (কমপক্ষে ১২ অক্ষর)","New password (at least 12 characters)");
+   required.querySelector('label[for="requiredConfirmPassword"]').textContent=bilingual("নতুন পাসওয়ার্ড আবার লিখুন","Re-enter new password");
+   document.getElementById("requiredPasswordButton").textContent=bilingual("পাসওয়ার্ড পরিবর্তন করুন","Change password");
+  }
+  const mfa=document.getElementById("superAdminMfaPanel");
+  if(mfa){
+   mfa.querySelector("h1").textContent=bilingual("সুপার অ্যাডমিন নিরাপত্তা যাচাই","Super Admin security verification");
+   mfa.querySelector('label[for="mfaCode"]').textContent=bilingual("অথেনটিকেটরের ৬ সংখ্যার কোড","6-digit authenticator code");
+   document.getElementById("mfaVerifyButton").textContent=bilingual("যাচাই করে প্রবেশ করুন","Verify and sign in");
+   mfa.querySelectorAll(".small").item(mfa.querySelectorAll(".small").length-1).textContent=bilingual("এই QR কোড বা গোপন চাবি কাউকে দেবেন না। সম্ভব হলে নিজের দ্বিতীয় নিরাপদ ডিভাইসেও সংরক্ষণ করুন।","Do not share this QR code or secret key. If possible, store it on a second secure device.");
+   document.getElementById("mfaSignOut").textContent=bilingual("লগআউট","Sign out");
+  }
+  document.title=lang==="bn"?"সদস্য লগইন | Friends Future Vision Forever":"Member Login | Friends Future Vision Forever";
 }
 document.getElementById("languageToggle").addEventListener("click",()=>{lang=lang==="bn"?"en":"bn";renderLanguage();if(msg.style.display==="block")msg.textContent=msg.dataset.messageKey?tr(msg.dataset.messageKey):msg.textContent});
 function showKey(key){msg.dataset.messageKey=key;show(key)}
@@ -48,7 +65,7 @@ const startSuperAdminMfa=async()=>{
   activeMfaFactorId=verified.id;
   document.getElementById("mfaQrCode").hidden=true;
   document.getElementById("mfaSecretWrap").hidden=true;
-  document.getElementById("mfaInstruction").textContent="আপনার Authenticator App খুলে বর্তমান ৬ সংখ্যার Code দিন।";
+  document.getElementById("mfaInstruction").textContent=bilingual("আপনার অথেনটিকেটর অ্যাপ খুলে বর্তমান ৬ সংখ্যার কোড দিন।","Open your authenticator app and enter the current 6-digit code.");
  }else{
   const unverified=totp.find(factor=>factor.status==="unverified");
   if(unverified){
@@ -67,7 +84,7 @@ const startSuperAdminMfa=async()=>{
   document.getElementById("mfaQrCode").hidden=false;
   document.getElementById("mfaSecret").textContent=enrolled.totp.secret||"";
   document.getElementById("mfaSecretWrap").hidden=false;
-  document.getElementById("mfaInstruction").textContent="Google Authenticator, Microsoft Authenticator বা অন্য TOTP App দিয়ে QR code scan করুন। তারপর ৬ সংখ্যার Code দিন।";
+  document.getElementById("mfaInstruction").textContent=bilingual("Google Authenticator, Microsoft Authenticator বা অন্য TOTP অ্যাপ দিয়ে QR কোড স্ক্যান করুন। তারপর ৬ সংখ্যার কোড দিন।","Scan the QR code with Google Authenticator, Microsoft Authenticator, or another TOTP app. Then enter the 6-digit code.");
  }
  document.getElementById("mfaCode").focus();
 };
@@ -85,7 +102,7 @@ document.getElementById("forgotPasswordLink").addEventListener("click",async eve
    document.getElementById("resendVerificationLink").hidden=true;
    link.hidden=true;
    resetPanel.hidden=false;
-   resetMessage.textContent=lang==="bn"?"আপনার Email-এ ৬ সংখ্যার Recovery Code পাঠানো হয়েছে। Inbox/Spam দেখুন।":"A 6-digit recovery code has been sent if this email has an account. Check Inbox/Spam.";
+   resetMessage.textContent=lang==="bn"?bilingual("আপনার ইমেইলে ৬ সংখ্যার পুনরুদ্ধার কোড পাঠানো হয়েছে। ইনবক্স বা স্প্যাম দেখুন।","A 6-digit recovery code has been sent to your email. Check Inbox or Spam."):"A 6-digit recovery code has been sent if this email has an account. Check Inbox/Spam.";
    resetMessage.style.display="block";
    document.getElementById("recoveryCode").focus();
   }
@@ -129,7 +146,7 @@ document.getElementById("resetForm").addEventListener("submit",async event=>{
  if(!recoverySessionReady){
   if(!email||!token){showResetMessage(lang==="bn"?"Email ও Verification Code দিন।":"Enter your email and verification code.");button.disabled=false;button.textContent=tr("savePassword");return}
   const {error:verifyError}=await supabase.auth.verifyOtp({email,token,type:"recovery"});
-  if(verifyError){showResetMessage(lang==="bn"?"Verification Code সঠিক নয় বা মেয়াদ শেষ। আবার Code নিন।":"Invalid or expired verification code. Request a new code.");button.disabled=false;button.textContent=tr("savePassword");return}
+  if(verifyError){showResetMessage(lang==="bn"?bilingual("যাচাইকরণ কোড সঠিক নয় অথবা মেয়াদ শেষ। নতুন কোড নিন।","The verification code is invalid or expired. Request a new code."):"Invalid or expired verification code. Request a new code.");button.disabled=false;button.textContent=tr("savePassword");return}
   recoverySessionReady=true;
  }
  const {error}=await supabase.auth.updateUser({password});
@@ -142,7 +159,7 @@ document.getElementById("resetForm").addEventListener("submit",async event=>{
    if(flagError){showResetMessage("Password changed, but the temporary-password flag could not be cleared. Contact the Super Admin.");button.disabled=false;button.textContent=tr("savePassword");return}
   }
  }
- showResetMessage(lang==="bn"?"Password পরিবর্তন হয়েছে। নতুন Password দিয়ে Login করুন।":"Password updated. Sign in with your new password.");
+ showResetMessage(lang==="bn"?bilingual("পাসওয়ার্ড পরিবর্তন হয়েছে। নতুন পাসওয়ার্ড দিয়ে লগইন করুন।","Password updated. Sign in with your new password."):"Password updated. Sign in with your new password.");
  await supabase.auth.signOut();
  setTimeout(()=>location.replace("login.html"),1200);
 });
@@ -176,16 +193,16 @@ else{
 }
 document.getElementById("mfaForm").addEventListener("submit",async event=>{
  event.preventDefault();
- if(!activeMfaFactorId){showMfaMessage("Authenticator setup পাওয়া যায়নি। Page reload করে আবার চেষ্টা করুন।");return}
+ if(!activeMfaFactorId){showMfaMessage(bilingual("অথেনটিকেটর সেটআপ পাওয়া যায়নি। পৃষ্ঠা নতুন করে খুলে আবার চেষ্টা করুন।","Authenticator setup was not found. Reload the page and try again."));return}
  const code=document.getElementById("mfaCode").value.trim();
- if(!/^[0-9]{6}$/.test(code)){showMfaMessage("৬ সংখ্যার Code দিন।");return}
+ if(!/^[0-9]{6}$/.test(code)){showMfaMessage(bilingual("৬ সংখ্যার কোড দিন.","Enter the 6-digit code."));return}
  const button=document.getElementById("mfaVerifyButton");button.disabled=true;button.textContent="যাচাই হচ্ছে…";
  const {data:challenge,error:challengeError}=await supabase.auth.mfa.challenge({factorId:activeMfaFactorId});
- if(challengeError){showMfaMessage(challengeError.message);button.disabled=false;button.textContent="Verify করে প্রবেশ করুন";return}
+ if(challengeError){showMfaMessage(challengeError.message);button.disabled=false;button.textContent=bilingual("যাচাই করে প্রবেশ করুন","Verify and sign in");return}
  const {error:verifyError}=await supabase.auth.mfa.verify({factorId:activeMfaFactorId,challengeId:challenge.id,code});
- if(verifyError){showMfaMessage("Code সঠিক নয় বা মেয়াদ শেষ। নতুন Code দিয়ে আবার চেষ্টা করুন।");button.disabled=false;button.textContent="Verify করে প্রবেশ করুন";return}
+ if(verifyError){showMfaMessage(bilingual("কোড সঠিক নয় অথবা মেয়াদ শেষ। নতুন কোড দিয়ে আবার চেষ্টা করুন।","The code is invalid or expired. Try again with a new code."));button.disabled=false;button.textContent="Verify করে প্রবেশ করুন";return}
  const {data:assurance,error:assuranceError}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
- if(assuranceError||assurance?.currentLevel!=="aal2"){showMfaMessage("MFA verification complete হয়নি। আবার চেষ্টা করুন।");button.disabled=false;button.textContent="Verify করে প্রবেশ করুন";return}
+ if(assuranceError||assurance?.currentLevel!=="aal2"){showMfaMessage(bilingual("দুই ধাপের নিরাপত্তা যাচাই সম্পন্ন হয়নি। আবার চেষ্টা করুন।","Multi-factor authentication was not completed. Please try again."));button.disabled=false;button.textContent="Verify করে প্রবেশ করুন";return}
  await supabase.auth.refreshSession();
  location.replace("dashboard.html");
 });
