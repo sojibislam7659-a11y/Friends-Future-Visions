@@ -21,23 +21,7 @@ const tr = (bn, en) => language === "bn" ? bn : en;
 const empty = message => '<div class="empty">' + esc(message) + "</div>";
 
 function addLanguageToggle() {
-  const actions = document.querySelector(".topbar .actions");
-  if (!actions || document.getElementById("rulesLanguageToggle") || document.getElementById("publicLanguageToggle")) return;
-  const button = document.createElement("button");
-  button.type = "button";
-  button.id = "rulesLanguageToggle";
-  button.className = "secondary";
-  button.setAttribute("aria-label", "Switch language");
-  button.addEventListener("click", () => {
-    language = language === "bn" ? "en" : "bn";
-    try { localStorage.setItem("ffv-lang", language); } catch {}
-    document.documentElement.lang = language;
-    button.textContent = language === "bn" ? "English" : "বাংলা";
-    updateStaticText();
-    load();
-  });
-  actions.insertBefore(button, actions.firstChild);
-  button.textContent = language === "bn" ? "English" : "বাংলা";
+  // Language control is shared in the global sidebar on every page.
 }
 
 function updateStaticText() {
