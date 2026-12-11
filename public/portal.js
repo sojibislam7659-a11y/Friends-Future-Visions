@@ -35,10 +35,16 @@ function localizeToastMessage(message){
  const phrase=pairs.find(([from])=>from.toLocaleLowerCase()===trimmed.toLocaleLowerCase());
  if(phrase){const offset=value.indexOf(trimmed);return value.slice(0,offset)+phrase[1]+value.slice(offset+trimmed.length)}
  const words=uiTranslations[lang]||[];
- for(const [pattern,to] of words){
-  pattern.lastIndex=0;
-  const match=pattern.exec(trimmed);
-  if(match&&match.index===0&&match[0].length===trimmed.length){
+ for(const entry of words){
+  if(!Array.isArray(entry)||entry.length<2)continue;
+  const [pattern,to]=entry;
+  if(pattern instanceof RegExp){
+   pattern.lastIndex=0;
+   const match=pattern.exec(trimmed);
+   if(match&&match.index===0&&match[0].length===trimmed.length){
+    const offset=value.indexOf(trimmed);return value.slice(0,offset)+to+value.slice(offset+trimmed.length);
+   }
+  }else if(typeof pattern==="string"&&pattern.toLocaleLowerCase()===trimmed.toLocaleLowerCase()){
    const offset=value.indexOf(trimmed);return value.slice(0,offset)+to+value.slice(offset+trimmed.length);
   }
  }
@@ -92,7 +98,7 @@ async function refreshUnreadCount(){
 }
 const uiTranslations={
  bn:[
-  [/Payment History/gi,"পেমেন্টের ইতিহাস"],[/Payment Proof/gi,"পেমেন্টের প্রমাণ"],[/Transaction ID/gi,"লেনদেন নম্বর"],[/Member Info/gi,"সদস্য তথ্য"],[/Personal Due/gi,"ব্যক্তিগত বকেয়া"],[/Super Admin/gi,"সুপার অ্যাডমিন"],[/MY STATEMENT/gi,"আমার বিবরণী"],[/MY PROFILE/gi,"আমার প্রোফাইল"],[/Upload Status/gi,"আপলোডের অবস্থা"],[/Current Password/gi,"বর্তমান পাসওয়ার্ড"],[/New Password/gi,"নতুন পাসওয়ার্ড"],[/Confirm Password/gi,"পাসওয়ার্ড নিশ্চিত করুন"],[/Payment/gi,"পেমেন্ট"],[/Amount/gi,"পরিমাণ"],[/Receipt/gi,"রসিদ"],[/Profile/gi,"প্রোফাইল"],[/Upload/gi,"আপলোড"],[/Document/gi,"নথি"],[/Photo/gi,"ছবি"],[/Nominee/gi,"নমিনি"],[/Identity/gi,"পরিচয়"],[/Status/gi,"অবস্থা"],[/Pending/gi,"অপেক্ষমাণ"],[/Approved/gi,"অনুমোদিত"],[/Rejected/gi,"প্রত্যাখ্যাত"],[/Save/gi,"সংরক্ষণ"],[/Edit/gi,"সম্পাদনা"],[/Delete/gi,"মুছুন"],[/Cancel/gi,"বাতিল"],[/Search/gi,"খুঁজুন"],[/Filter/gi,"ফিল্টার"],[/Month/gi,"মাস"],[/Year/gi,"বছর"],[/Rate/gi,"হার"],[/Total/gi,"মোট"],[/Balance/gi,"ব্যালেন্স"],[/Cash/gi,"নগদ"],[/Bank/gi,"ব্যাংক"],[/Investment/gi,"বিনিয়োগ"],[/Expense/gi,"ব্যয়"],[/Notification/gi,"নোটিফিকেশন"],[/Settings/gi,"সেটিংস"],[/Transaction/gi,"লেনদেন"],[/Ledger/gi,"খতিয়ান"],[/Report/gi,"প্রতিবেদন"],[/Export/gi,"এক্সপোর্ট"],[/Import/gi,"ইমপোর্ট"],[/Print/gi,"প্রিন্ট"],[/Details/gi,"বিস্তারিত"],[/Change/gi,"পরিবর্তন"],[/Submit/gi,"জমা দিন"],[/Request/gi,"অনুরোধ"],[/Review/gi,"পর্যালোচনা"],[/Current/gi,"বর্তমান"],[/New/gi,"নতুন"],[/Confirm/gi,"নিশ্চিত করুন"],[/Choose/gi,"নির্বাচন করুন"],[/File/gi,"ফাইল"],[/Image/gi,"ছবি"],[/Name/gi,"নাম"],[/Email/gi,"ইমেইল"],[/Password/gi,"পাসওয়ার্ড"],[/Login/gi,"লগইন"],[/Dashboard/gi,"ড্যাশবোর্ড"],[/History/gi,"ইতিহাস"],[/Download/gi,"ডাউনলোড"],[/Back/gi,"ফিরে যান"],[/Close/gi,"বন্ধ করুন"],[/Open/gi,"খুলুন"],[/Select/gi,"নির্বাচন করুন"]
+  [/Payment History/gi,"পেমেন্টের ইতিহাস"],[/Payment Proof/gi,"পেমেন্টের প্রমাণ"],[/Transaction ID/gi,"লেনদেন নম্বর"],[/Member Info/gi,"সদস্য তথ্য"],[/Personal Due/gi,"ব্যক্তিগত বকেয়া"],[/Super Admin/gi,"সুপার অ্যাডমিন"],[/MY STATEMENT/gi,"আমার বিবরণী"],[/MY PROFILE/gi,"আমার প্রোফাইল"],[/Upload Status/gi,"আপলোডের অবস্থা"],[/Current Password/gi,"বর্তমান পাসওয়ার্ড"],[/New Password/gi,"নতুন পাসওয়ার্ড"],[/Confirm Password/gi,"পাসওয়ার্ড নিশ্চিত করুন"],[/Payment/gi,"পেমেন্ট"],[/Amount/gi,"পরিমাণ"],[/Receipt/gi,"রসিদ"],[/Profile/gi,"প্রোফাইল"],[/Upload/gi,"আপলোড"],[/Document/gi,"নথি"],[/Photo/gi,"ছবি"],[/Nominee/gi,"নমিনি"],[/Identity/gi,"পরিচয়"],[/Status/gi,"অবস্থা"],[/Pending/gi,"অপেক্ষমাণ"],[/Approved/gi,"অনুমোদিত"],[/Rejected/gi,"প্রত্যাখ্যাত"],[/Save/gi,"সংরক্ষণ"],[/Edit/gi,"সম্পাদনা"],[/Delete/gi,"মুছুন"],[/Cancel/gi,"বাতিল"],[/Search/gi,"খুঁজুন"],[/Filter/gi,"ফিল্টার"],[/Month/gi,"মাস"],[/Year/gi,"বছর"],[/Rate/gi,"হার"],[/Total/gi,"মোট"],[/Balance/gi,"ব্যালেন্স"],[/Cash/gi,"নগদ"],[/Bank/gi,"ব্যাংক"],[/Investment/gi,"বিনিয়োগ"],[/Expense/gi,"ব্যয়"],[/Notification/gi,"নোটিফিকেশন"],[/Settings/gi,"সেটিংস"],[/Transaction/gi,"লেনদেন"],[/Ledger/gi,"খতিয়ান"],[/Report/gi,"প্রতিবেদন"],[/Export/gi,"এক্সপোর্ট"],[/Import/gi,"ইমপোর্ট"],[/Print/gi,"প্রিন্ট"],[/Details/gi,"বিস্তারিত"],[/Change/gi,"পরিবর্তন"],[/Submit/gi,"জমা দিন"],[/Request/gi,"অনুরোধ"],[/Review/gi,"পর্যালোচনা"],[/Current/gi,"বর্তমান"],[/New/gi,"নতুন"],[/Confirm/gi,"নিশ্চিত করুন"],[/Choose/gi,"নির্বাচন করুন"],[/File/gi,"ফাইল"],[/Image/gi,"ছবি"],[/Name/gi,"নাম"],[/Email/gi,"ইমেইল"],[/Password/gi,"পাসওয়ার্ড"],[/Login/gi,"লগইন"],[/Dashboard/gi,"ড্যাশবোর্ড"],[/History/gi,"ইতিহাস"],[/Download/gi,"ডাউনলোড"],[/Back/gi,"ফিরে যান"],[/Close/gi,"বন্ধ করুন"],[/Open/gi,"খুলুন"],[/Select/gi,"নির্বাচন করুন"],
   ["মাসিক জমার হার সম্পাদনা","মাসিক জমার হার সম্পাদনা"],["প্রত্যেক সদস্যের মাসিক হার আলাদাভাবে দিন। একবার Save করলে সব পরিবর্তন একসঙ্গে সংরক্ষিত হবে।","প্রত্যেক সদস্যের মাসিক জমার হার আলাদাভাবে দিন। একবারে সব পরিবর্তন সংরক্ষণ করুন।"],["কার্যকর হওয়ার তারিখ (মাসের ১ তারিখ)","কার্যকর হওয়ার তারিখ (মাসের ১ তারিখ)"],["সবার জন্য ডিফল্ট মাসিক জমা ৳২,০০০। Super Admin প্রয়োজন হলে সদস্যভেদে হার পরিবর্তন করতে পারবেন; Due স্বয়ংক্রিয়ভাবে আপডেট হবে।","সবার জন্য ডিফল্ট মাসিক জমা ৳২,০০০। সুপার অ্যাডমিন প্রয়োজন অনুযায়ী সদস্যভেদে হার পরিবর্তন করতে পারবেন; বকেয়া স্বয়ংক্রিয়ভাবে হালনাগাদ হবে।"],["আগাম জমা Total Deposit-এ সঙ্গে সঙ্গে যোগ হবে; তবে Due কমবে সেই Accounting Month এ পৌঁছালে।","আগাম জমা মোট জমার সঙ্গে সঙ্গে যোগ হবে; তবে সংশ্লিষ্ট হিসাবের মাস এলে বকেয়া কমবে।"],["Login Account তৈরি/সেট","লগইন অ্যাকাউন্ট তৈরি/সেট"],["Login Gmail / Email","লগইন ইমেইল"],["Login ID তৈরি / Temporary Password সেট","লগইন আইডি তৈরি / অস্থায়ী পাসওয়ার্ড সেট"],["New Financial Transaction","নতুন আর্থিক লেনদেন"],["Remove Member","সদস্য অপসারণ"],["Payment account settings","পেমেন্ট অ্যাকাউন্ট সেটিংস"],["Pending payment submissions","অপেক্ষমাণ পেমেন্ট জমার অনুরোধ"],["Payment submission","পেমেন্ট জমার অনুরোধ"],["Your payment history","আপনার পেমেন্টের ইতিহাস"],["Submit for verification","যাচাইয়ের জন্য জমা দিন"],["Receipt / Print","রসিদ / প্রিন্ট"],["Upload new proof","নতুন প্রমাণপত্র আপলোড"],["Proof month","প্রমাণপত্রের মাস"],["Document Scanner","নথি স্ক্যানার"],["Scan & Enhance Images","ছবি স্ক্যান ও উন্নত করুন"],["Apply Crop","ছাঁটাই প্রয়োগ করুন"],["Manual crop","ম্যানুয়াল ছাঁটাই"],["Preview ready","প্রিভিউ প্রস্তুত"],["Original files","মূল ফাইল"],["Amount (৳)","জমার পরিমাণ (৳)"],["Payment method","পেমেন্টের মাধ্যম"],["Payment date","পেমেন্টের তারিখ"],["Sender-এর শেষ ৪ ডিজিট অথবা সম্পূর্ণ ফোন নম্বর","প্রেরকের শেষ ৪ সংখ্যা অথবা সম্পূর্ণ ফোন নম্বর"]
 
  ],
@@ -263,10 +269,17 @@ function localizePageUI(){
   if(!trimmed)return value;
   const phrase=phrases.find(([from])=>from.toLocaleLowerCase()===trimmed.toLocaleLowerCase());
   if(phrase)return value.slice(0,value.indexOf(trimmed))+phrase[1]+value.slice(value.indexOf(trimmed)+trimmed.length);
-  for(const [pattern,to] of pairs){
-   pattern.lastIndex=0;
-   const match=pattern.exec(trimmed);
-   if(match&&match.index===0&&match[0].length===trimmed.length){
+  for(const entry of pairs){
+   if(!Array.isArray(entry)||entry.length<2)continue;
+   const [pattern,to]=entry;
+   if(pattern instanceof RegExp){
+    pattern.lastIndex=0;
+    const match=pattern.exec(trimmed);
+    if(match&&match.index===0&&match[0].length===trimmed.length){
+     const offset=value.indexOf(trimmed);
+     return value.slice(0,offset)+to+value.slice(offset+trimmed.length);
+    }
+   }else if(typeof pattern==="string"&&pattern.toLocaleLowerCase()===trimmed.toLocaleLowerCase()){
     const offset=value.indexOf(trimmed);
     return value.slice(0,offset)+to+value.slice(offset+trimmed.length);
    }
