@@ -1684,3 +1684,107 @@ body.dark-theme .member-profile-grid .field textarea{
  .sidebar-utility-grid>*{min-height:44px!important;font-size:11px!important}
  .sidebar-footer #logoutBtn,.sidebar-footer .public-drawer-logout{min-height:44px!important}
 }
+
+
+/* Equal-size 2x2 sidebar utility controls on every drawer implementation. */
+.sidebar-panel .sidebar-utility-grid{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-rows:repeat(2,48px)!important;
+  grid-auto-flow:row!important;
+  grid-auto-rows:48px!important;
+  align-items:stretch!important;
+  gap:9px!important;
+  width:100%!important;
+}
+.sidebar-panel .sidebar-utility-grid>*,
+.sidebar-panel .sidebar-utility-grid>button,
+.sidebar-panel .sidebar-utility-grid>a,
+.sidebar-panel .sidebar-utility-grid>details{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:48px!important;
+  height:48px!important;
+  max-height:48px!important;
+  margin:0!important;
+  padding:0 8px!important;
+  overflow:hidden!important;
+  border:1px solid rgba(171,199,226,.28)!important;
+  border-radius:13px!important;
+  background:#1c3855!important;
+  color:#edf4ff!important;
+  font:700 12px/1.2 Inter,"Hind Siliguri",sans-serif!important;
+  text-align:center!important;
+  text-decoration:none!important;
+  white-space:normal!important;
+}
+.sidebar-panel .sidebar-utility-grid>details.export-menu{
+  display:block!important;
+  position:relative!important;
+  padding:0!important;
+  overflow:visible!important;
+  z-index:5!important;
+}
+.sidebar-panel .sidebar-utility-grid>details.export-menu>summary,
+.sidebar-panel .sidebar-utility-grid .export-menu summary{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-height:48px!important;
+  height:48px!important;
+  max-height:48px!important;
+  margin:0!important;
+  padding:0 8px!important;
+  border:0!important;
+  border-radius:12px!important;
+  background:transparent!important;
+  color:inherit!important;
+  font:inherit!important;
+  line-height:1.2!important;
+  text-align:center!important;
+  cursor:pointer!important;
+}
+.sidebar-panel .sidebar-utility-grid>*:hover{background:#264866!important}
+.sidebar-panel .sidebar-utility-grid>*[aria-pressed=true]{border-color:#8cc7a5!important;box-shadow:inset 0 0 0 1px rgba(140,199,165,.35)!important}
+.sidebar-panel .sidebar-utility-grid .export-menu-panel{
+  position:absolute!important;right:0!important;bottom:calc(100% + 6px)!important;top:auto!important;
+  z-index:30!important;width:min(270px,75vw)!important;height:auto!important;max-height:none!important;
+  overflow:visible!important;background:#fff!important;
+}
+.sidebar-panel .sidebar-footer #logoutBtn,
+.sidebar-panel .sidebar-footer .public-drawer-logout{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-height:48px!important;
+  height:48px!important;
+  margin:0!important;
+  padding:10px 14px!important;
+  border:1px solid rgba(255,205,210,.22)!important;
+  border-radius:13px!important;
+  background:#702f3b!important;
+  color:#fff!important;
+  font-size:13px!important;
+  font-weight:800!important;
+}
+.sidebar-panel .sidebar-footer #logoutBtn:hover,
+.sidebar-panel .sidebar-footer .public-drawer-logout:hover{background:#853746!important}
+@media(max-width:640px){
+ .sidebar-panel .sidebar-utility-grid{grid-template-rows:repeat(2,46px)!important;grid-auto-rows:46px!important;gap:8px!important}
+ .sidebar-panel .sidebar-utility-grid>*,
+ .sidebar-panel .sidebar-utility-grid>button,
+ .sidebar-panel .sidebar-utility-grid>a,
+ .sidebar-panel .sidebar-utility-grid>details{min-height:46px!important;height:46px!important;max-height:46px!important;font-size:11px!important}
+ .sidebar-panel .sidebar-utility-grid>details.export-menu>summary,
+ .sidebar-panel .sidebar-utility-grid .export-menu summary{min-height:46px!important;height:46px!important;max-height:46px!important}
+ .sidebar-panel .sidebar-footer #logoutBtn,
+ .sidebar-panel .sidebar-footer .public-drawer-logout{min-height:46px!important;height:46px!important}
+}
