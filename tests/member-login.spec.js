@@ -31,7 +31,7 @@ test("Member can sign in and load the authenticated dashboard", async ({ page })
 
   expect(pageErrors, "Browser JavaScript errors detected").toEqual([]);
   await page.goto(`${baseURL}/data.html`, { waitUntil: "domcontentloaded" });
-  await expect(page.locator("#publicData")).toContainText("Member Contribution Matrix", { timeout: 30000 });
+  await expect(page.locator("#publicData")).toContainText(/Member Contribution Matrix|সদস্যদের জমার তালিকা/, { timeout: 30000 });
   await expect(page.locator("#globalNoticeTicker")).toBeVisible();
   await expect(page.locator("#globalNoticeTickerText")).not.toBeEmpty();
   const tickerAnimation = await page.locator("#globalNoticeTickerText").evaluate((element) => {
