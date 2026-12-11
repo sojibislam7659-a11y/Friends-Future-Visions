@@ -181,6 +181,30 @@ BEGIN
     UPDATE public.admin_change_audit SET old_record=NULL,new_record=NULL
       WHERE table_name='profiles' AND record_id=m.auth_user_id::text;
   END IF;
+  RETURN jsonb_build_object('success',true,'status','inactive');
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.member_removal_cleanup_personal(
+  p_member_id uuid,
+  p_actor_id uuid
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+DECLARE
+  v_status text;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.profiles WHERE id=p_actor_id AND role='super_admin') THEN
+    RAISE EXCEPTION 'Super Admin permission required' USING ERRCODE='42501';
+  END IF;
+  SELECT status INTO v_status FROM public.members WHERE id=p_member_id FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Member record not found'; END IF;
+  IF v_status<>'inactive' THEN RAISE EXCEPTION 'Member must be inactive before personal cleanup'; END IF;
+
+  PERFORM set_config('app.member_removal','on',true);
   UPDATE public.admin_change_audit SET old_record=NULL,new_record=NULL
     WHERE table_name='member_private_documents'
       AND record_id IN (SELECT id::text FROM public.member_private_documents WHERE member_id=p_member_id);
@@ -191,8 +215,7 @@ BEGIN
   DELETE FROM public.member_private_documents WHERE member_id=p_member_id;
   DELETE FROM public.profile_change_requests WHERE member_id=p_member_id;
   DELETE FROM public.member_contribution_rates WHERE member_id=p_member_id;
-
-  RETURN jsonb_build_object('success',true,'status','inactive');
+  RETURN jsonb_build_object('success',true,'personal_records_cleaned',true);
 END;
 $function$;
 
@@ -232,8 +255,8 @@ $function$;
 REVOKE ALL ON FUNCTION public.member_removal_preflight(uuid,uuid) FROM PUBLIC,anon,authenticated;
 REVOKE ALL ON FUNCTION public.member_removal_storage_objects(uuid,uuid) FROM PUBLIC,anon,authenticated;
 REVOKE ALL ON FUNCTION public.member_removal_deactivate(uuid,uuid) FROM PUBLIC,anon,authenticated;
-REVOKE ALL ON FUNCTION public.member_removal_finalize(uuid,uuid,uuid) FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION public.member_removal_cleanup_personal(uuid,uuid) FROM PUBLIC,anon,authenticated;\nREVOKE ALL ON FUNCTION public.member_removal_finalize(uuid,uuid,uuid) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.member_removal_preflight(uuid,uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.member_removal_storage_objects(uuid,uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.member_removal_deactivate(uuid,uuid) TO service_role;
-GRANT EXECUTE ON FUNCTION public.member_removal_finalize(uuid,uuid,uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.member_removal_cleanup_personal(uuid,uuid) TO service_role;\nGRANT EXECUTE ON FUNCTION public.member_removal_finalize(uuid,uuid,uuid) TO service_role;
