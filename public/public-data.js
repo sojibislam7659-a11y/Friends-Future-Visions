@@ -255,14 +255,14 @@ async function loadMatrix() {
       input.disabled = false;
       if (error) {
         input.value = savedValue;
-        toast("Name save হয়নি: " + error.message, true);
+        toast(tr("নাম সংরক্ষণ হয়নি: ","Name could not be saved: ")+error.message,true);
         return;
       }
       savedValue = value;
       const member = members.find(item => item.id === input.dataset.member);
       if (member) member.display_name = value;
       input.value = value;
-      toast("Display name saved.");
+      toast(tr("প্রদর্শিত নাম সংরক্ষিত হয়েছে।","Display name saved."));
     };
     input.addEventListener("blur", saveDisplayName);
     input.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); input.blur(); } });
@@ -275,7 +275,7 @@ async function loadMatrix() {
       const dayInput = root.querySelector('.matrix-day[data-member="' + input.dataset.member + '"][data-month="' + input.dataset.month + '"]');
       return amount !== savedAmount || (amount > 0 && dayInput && dayInput.value !== (input.dataset.savedDate || ""));
     });
-    if (hasUnsavedChanges && !window.confirm("এই বছরের কিছু জমার তথ্য Save হয়নি। Save না করে অন্য বছর খুলবেন?")) {
+    if (hasUnsavedChanges && !window.confirm(tr("এই বছরের কিছু জমার তথ্য সংরক্ষণ হয়নি। সংরক্ষণ না করে অন্য বছর খুলবেন?","Some entries for this year are unsaved. Open another year without saving?"))) {
       event.target.value = String(selectedYear);
       return;
     }
@@ -372,16 +372,16 @@ async function loadMatrix() {
       return { memberId: input.dataset.member, month: input.dataset.month, selected, amount, paidDate, changed };
     });
     const invalid = entries.find(entry => entry.selected && (!(entry.amount > 0) || !Number.isFinite(entry.amount)));
-    if (invalid) { toast("টিক দেওয়া প্রতিটি সদস্যের Amount শূন্যের বেশি হতে হবে।", true); return; }
+    if (invalid) { toast(tr("নির্বাচিত প্রতিটি সদস্যের জমার পরিমাণ শূন্যের বেশি হতে হবে।","Each selected member must have an amount greater than zero."),true); return; }
     const invalidDay = entries.find(entry => entry.selected &&
       (!/^\d{4}-\d{2}-\d{2}$/.test(entry.paidDate) || Number.isNaN(Date.parse(entry.paidDate + "T00:00:00")) || entry.paidDate > todayKey));
-    if (invalidDay) { toast("প্রতিটি নির্বাচিত জমার Actual Payment Date সঠিকভাবে নির্বাচন করুন। ভবিষ্যতের তারিখ দেওয়া যাবে না।", true); return; }
+    if (invalidDay) { toast(tr("প্রতিটি নির্বাচিত জমার প্রকৃত তারিখ সঠিকভাবে নির্বাচন করুন। ভবিষ্যতের তারিখ দেওয়া যাবে না।","Choose a valid actual payment date for every selected deposit. Future dates are not allowed."),true); return; }
     const changedEntries = entries.filter(entry => entry.changed);
-    if (!changedEntries.length) { toast("কোনো পরিবর্তন করা হয়নি।"); return; }
-    if (!window.confirm(changedEntries.length + "টি পরিবর্তন Confirm করে Save করবেন?")) return;
+    if (!changedEntries.length) { toast(tr("কোনো পরিবর্তন করা হয়নি।","No changes were made.")); return; }
+    if (!window.confirm(tr(changedEntries.length+"টি পরিবর্তন নিশ্চিত করে সংরক্ষণ করবেন?", "Confirm and save "+changedEntries.length+" changes?"))) return;
 
     saveButton.disabled = true;
-    status.textContent = "সংরক্ষণ হচ্ছে…";
+    status.textContent = tr("সংরক্ষণ হচ্ছে…","Saving…");
     let changed = 0;
     try {
       const changes = changedEntries.map(entry => ({
@@ -393,13 +393,13 @@ async function loadMatrix() {
       const { data: saved, error } = await supabase.rpc("save_contribution_matrix", { p_idempotency_key: crypto.randomUUID(), p_changes: changes });
       if (error) throw error;
       changed = (saved || []).filter(item => item.status !== "unchanged").length;
-      status.textContent = changed + "টি পরিবর্তন সংরক্ষিত হয়েছে।";
-      toast("Contribution Matrix সংরক্ষণ সম্পন্ন।");
+      status.textContent = tr(changed+"টি পরিবর্তন সংরক্ষিত হয়েছে।",changed+" changes saved.");
+      toast(tr("সদস্যদের জমার তালিকা সংরক্ষণ সম্পন্ন।","Contribution matrix saved."));
       await loadMatrix();
     } catch (error) {
       console.error(error);
-      status.textContent = "কিছু পরিবর্তন সংরক্ষিত হতে পারেনি।";
-      toast("Save error: " + (error.message || "Unknown error") + "। Reload করে বর্তমান হিসাব যাচাই করুন।", true);
+      status.textContent = tr("কিছু পরিবর্তন সংরক্ষিত হতে পারেনি।","Some changes could not be saved.");
+      toast(tr("সংরক্ষণে সমস্যা: ","Save error: ")+(error.message||"Unknown error")+tr("। পৃষ্ঠা নতুন করে খুলে বর্তমান হিসাব যাচাই করুন।",". Reload the page and verify the current figures."),true);
       await loadMatrix();
     } finally {
       const currentButton = document.getElementById("saveMatrix");
