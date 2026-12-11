@@ -1788,3 +1788,32 @@ body.dark-theme .member-profile-grid .field textarea{
  .sidebar-panel .sidebar-footer #logoutBtn,
  .sidebar-panel .sidebar-footer .public-drawer-logout{min-height:46px!important;height:46px!important}
 }
+
+/* Canonical Dashboard sidebar skin shared by portal.js and public-nav.js. */
+body[data-page] .dashboard-sidebar{
+  background:#101e35!important;color:#f0f5ff!important;border-color:#2b4263!important;
+  box-shadow:0 16px 48px rgba(0,0,0,.32)!important;
+}
+body[data-page] .dashboard-sidebar .sidebar-head,
+body[data-page] .dashboard-sidebar .sidebar-footer{border-color:#314766!important}
+body[data-page] .dashboard-sidebar .sidebar-brand,
+body[data-page] .dashboard-sidebar .sidebar-brand strong,
+body[data-page] .dashboard-sidebar .account-role{color:#f4f7ff!important}
+body[data-page] .dashboard-sidebar .sidebar-brand small,
+body[data-page] .dashboard-sidebar .account-email{color:#c2cfe2!important}
+body[data-page] .dashboard-sidebar .sidebar-nav a{
+  min-height:42px!important;padding:9px 11px!important;border:1px solid #304765!important;
+  border-radius:10px!important;background:#1a2d49!important;color:#e0e9f7!important;
+  font-size:12px!important;font-weight:700!important;
+}
+body[data-page] .dashboard-sidebar .sidebar-nav a:hover,
+body[data-page] .dashboard-sidebar .sidebar-nav a.active{
+  background:#29466d!important;color:#fff!important;border-color:#6688c0!important;
+  box-shadow:inset 3px 0 0 #8fb0ff!important;
+}
+body[data-page] .dashboard-sidebar .sidebar-nav a .ui-icon{color:#bcd0ff!important}
+@media(max-width:640px){
+  body[data-page] .dashboard-sidebar{width:min(300px,86vw)!important;padding:13px 11px!important}
+  body[data-page] .dashboard-sidebar .sidebar-nav{gap:7px!important;padding:14px 0!important}
+  body[data-page] .dashboard-sidebar .sidebar-nav a{min-height:48px!important;font-size:12px!important}
+}
