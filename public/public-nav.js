@@ -104,7 +104,8 @@ function showPublicNavigation(){
  addPublicMobileNav(false);
  menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-controls","siteNav");
  buildPublicDrawer(false,"public","Friends Future Vision Forever");
- login.hidden=false;login.textContent=t("লগইন","Login");bell.hidden=true;\n if(menu?.lastChild?.nodeType===3)menu.lastChild.nodeValue=language==="bn"?" মেনু":" MENU";
+ login.hidden=false;login.textContent=t("লগইন","Login");bell.hidden=true;
+ if(menu?.lastChild?.nodeType===3)menu.lastChild.nodeValue=language==="bn"?" মেনু":" MENU";
  document.body.classList.remove("auth-pending");
  if(["data","rules"].includes(document.body.dataset.page||""))loadPublicTicker();
 }
@@ -137,7 +138,8 @@ async function init(){
  addPublicMobileNav(true);
  menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-controls","siteNav");
  buildPublicDrawer(true,role,displayName);
- login.hidden=true;bell.hidden=false;\n if(menu?.lastChild?.nodeType===3)menu.lastChild.nodeValue=language==="bn"?" মেনু":" MENU";
+ login.hidden=true;bell.hidden=false;
+ if(menu?.lastChild?.nodeType===3)menu.lastChild.nodeValue=language==="bn"?" মেনু":" MENU";
 
  const {count}=await supabase.from("notifications").select("id",{count:"exact",head:true}).eq("user_id",session.user.id).is("read_at",null);
  const badge=document.getElementById("siteUnread");if(count>0){badge.textContent=count>99?"99+":String(count);badge.hidden=false}
