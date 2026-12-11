@@ -937,6 +937,26 @@ async function renderAdmin(){
     button.disabled=false;return;
    }
    const preview=previewResult.data;
+   if(!preview.can_remove){
+    const blockers=preview.blockers||[];
+    const detail=blockers.map(item=>item.message+" ("+item.count+")").join("\n");
+    const cannotDisable=blockers.some(item=>["SUPER_ADMIN","SHARED_AUTH","UNLINKED_LOGIN"].includes(item.code));
+    if(cannotDisable){
+     alert("নিরাপত্তার কারণে এই Account Disable-ও করা যাচ্ছে না। আগে Account link/Role সমস্যা সমাধান করুন।\n"+detail);
+     button.disabled=false;return;
+    }
+    const disableConfirm=confirm("Hard Delete নিরাপদ নয় — সংরক্ষণযোগ্য হিসাব বা Shared record পাওয়া গেছে।\n\nবিকল্প: Login বন্ধ করে Member Info, Storage ও সব হিসাব রেখে দেওয়া হবে।\n\nকারণ:\n"+detail+"\n\nLogin Disable করবেন?");
+    if(!disableConfirm){button.disabled=false;return}
+    const disableTyped=prompt("দ্বিতীয় যাচাই — Login বন্ধ করতে Member ID হুবহু লিখুন:\n"+memberNo);
+    if(String(disableTyped||"").trim()!==memberNo){toast("Member ID মেলেনি। Disable বাতিল হয়েছে।",true);button.disabled=false;return}
+    const disabled=await supabase.functions.invoke("remove-member",{body:{action:"disable",member_id:memberId,confirmation:disableTyped}});
+    if(disabled.error||!disabled.data?.success){
+     toast(disabled.data?.error||disabled.error?.message||"Login Disable সম্পন্ন হয়নি।",true);
+     await renderAdmin();return;
+    }
+    toast(memberNo+" · Login বন্ধ হয়েছে; সদস্যের তথ্য ও হিসাব সংরক্ষিত আছে।");
+    await renderAdmin();return;
+   }
    const firstConfirm=confirm("প্রথম যাচাই — "+memberName+" ("+memberNo+")\n\nএই সদস্যের Login বন্ধ হবে এবং ব্যক্তিগত তথ্য, Member record ও ব্যক্তিগত Storage file স্থায়ীভাবে মুছে যাবে।\n\nমুছে ফেলার ফাইল: "+String(preview.file_count||0)+"টি\nআর্থিক লেনদেন: ০\n\nআপনি কি এগোতে চান?");
    if(!firstConfirm){button.disabled=false;return}
    const typed=prompt("দ্বিতীয় যাচাই — নিশ্চিত করতে নিচের Member ID হুবহু লিখুন:\n"+memberNo);

@@ -54,11 +54,11 @@ Deno.serve(async (req: Request) => {
   catch { return json({ error: "Invalid JSON body" }, 400); }
   const memberId = String(input.member_id || "").trim();
   const action = String(input.action || "");
-  if (!memberId || !["preview", "remove"].includes(action))
+  if (!memberId || !["preview", "remove", "disable"].includes(action))
     return json({ error: "Valid member_id and action are required" }, 400);
 
   const { data: member, error: memberError } = await admin.from("members")
-    .select("id,member_no,full_name,status,auth_user_id,profile_photo_path,nominee_photo_path,member_identity_document_path,nominee_nid_path")
+    .select("id,member_no,full_name,status,auth_user_id,email,profile_photo_path,nominee_photo_path,member_identity_document_path,nominee_nid_path")
     .eq("id", memberId).maybeSingle();
   if (memberError) return json({ error: "Could not load member record" }, 500);
   if (!member) return json({ error: "Member record not found; it may already be removed." }, 404);
@@ -70,7 +70,44 @@ Deno.serve(async (req: Request) => {
   });
   if (preflightError) return json({ error: "Removal safety check failed: " + preflightError.message }, 500);
   if (!preflight?.success) return json({ error: preflight?.error || "Member safety check failed." }, 404);
-  if (!preflight.can_remove) return json({ success: false, can_remove: false, blockers: preflight.blockers || [] });
+
+  if (action === "preview" && !preflight.can_remove) {
+    return json({
+      success: true, can_remove: false, member_no: member.member_no,
+      full_name: member.full_name, blockers: preflight.blockers || []
+    });
+  }
+
+  if (action === "disable") {
+    if (String(input.confirmation || "").trim() !== member.member_no)
+      return json({ error: "Second confirmation failed: Member ID does not match." }, 400);
+    const blockers = preflight.blockers || [];
+    const critical = blockers.filter((item: { code: string }) =>
+      ["SUPER_ADMIN", "SHARED_AUTH", "UNLINKED_LOGIN"].includes(item.code)
+    );
+    if (critical.length) return json({
+      error: "This account cannot be disabled safely until the account-link or role issue is resolved.",
+      blockers: critical
+    }, 409);
+
+    const { error: statusError } = await admin.from("members")
+      .update({ status: "inactive" }).eq("id", memberId);
+    if (statusError) return json({ error: "Could not disable member access: " + statusError.message }, 500);
+
+    if (member.auth_user_id) {
+      const { error: banError } = await admin.auth.admin.updateUserById(member.auth_user_id, {
+        ban_duration: "876000h"
+      });
+      if (banError) return json({
+        error: "Member status is inactive and app access is blocked, but the Auth ban could not be applied. Retry Disable Login. " + banError.message,
+        partial: true
+      }, 500);
+    }
+    return json({
+      success: true, disabled: true, member_no: member.member_no,
+      auth_banned: Boolean(member.auth_user_id), data_preserved: true
+    });
+  }
 
   const pathsByBucket = new Map<string, Set<string>>();
   const addPath = (bucket: string, path: string | null | undefined) => {
@@ -107,21 +144,21 @@ Deno.serve(async (req: Request) => {
     return json({
       success: true, can_remove: true, member_no: member.member_no,
       full_name: member.full_name, status: member.status, file_count: fileCount,
-      has_login: Boolean(member.auth_user_id)
+      has_login: Boolean(member.auth_user_id), blockers: []
     });
   }
 
+  if (!preflight.can_remove)
+    return json({ error: "Hard deletion is blocked by protected financial or shared records. Use the Disable Login action to preserve records.", blockers: preflight.blockers || [] }, 409);
   if (String(input.confirmation || "").trim() !== member.member_no)
     return json({ error: "Second confirmation failed: Member ID does not match." }, 400);
 
-  // Re-run the safety check immediately before mutation to prevent stale previews.
   const { data: finalCheck, error: finalCheckError } = await admin.rpc("member_removal_preflight", {
     p_member_id: memberId, p_actor_id: actorId
   });
   if (finalCheckError || !finalCheck?.can_remove)
     return json({ error: finalCheckError?.message || "Member now has protected records; removal was stopped.", blockers: finalCheck?.blockers || [] }, 409);
 
-  // Deactivate first: existing JWTs cannot pass the portal's active-member RLS gate.
   const { error: deactivateError } = await admin.rpc("member_removal_deactivate", {
     p_member_id: memberId, p_actor_id: actorId
   });
