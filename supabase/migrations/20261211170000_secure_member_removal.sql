@@ -16,6 +16,9 @@ BEGIN
   -- Preserve the record identifier even when the data snapshots are redacted.
   IF TG_OP IN ('UPDATE','INSERT') THEN entity_id := to_jsonb(NEW)->>'id'; END IF;
   IF TG_OP = 'DELETE' THEN entity_id := to_jsonb(OLD)->>'id'; END IF;
+  IF removal_mode AND TG_TABLE_NAME NOT IN ('members','profiles') THEN
+    entity_id := NULL;
+  END IF;
   IF entity_id IS NULL THEN
     IF TG_OP = 'DELETE' THEN entity_id := to_jsonb(OLD)->>'member_id';
     ELSE entity_id := to_jsonb(NEW)->>'member_id'; END IF;
