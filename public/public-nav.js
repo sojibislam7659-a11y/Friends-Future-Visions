@@ -63,7 +63,7 @@ function buildPublicDrawer(isAuthenticated,role,displayName,email=""){
  ]:[["login.html",t("লগইন","LOGIN"),"profile"]];
  const safe=value=>String(value||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  const roleLabel=role==="super_admin"?t("সুপার অ্যাডমিন","Super Admin"):t("সদস্য","Member");
- drawer.innerHTML='<div class="public-drawer-head sidebar-head"><a class="public-drawer-brand sidebar-brand" href="'+(isAuthenticated?"dashboard.html":"index.html")+'">'+BRAND_LOGO_SVG+'<strong>'+safe(displayName||"Friends Future Vision Forever")+'</strong></a><button type="button" class="icon-button public-drawer-close drawer-close" aria-label="'+t("মেনু বন্ধ করুন","Close menu")+'">×</button></div><nav class="public-drawer-nav sidebar-nav">'+links.map(([href,label,name])=>item(href,label,name)).join("")+'</nav><div class="public-drawer-footer sidebar-footer"></div>';
+ drawer.innerHTML='<div class="public-drawer-head sidebar-head"><a class="public-drawer-brand sidebar-brand" href="'+(isAuthenticated?"dashboard.html":"index.html")+'">'+BRAND_LOGO_SVG+'<strong>'+safe(String(displayName||"Friends Future Vision Forever").toLocaleUpperCase("en-US"))+'</strong></a><button type="button" class="icon-button public-drawer-close drawer-close" aria-label="'+t("মেনু বন্ধ করুন","Close menu")+'">×</button></div><nav class="public-drawer-nav sidebar-nav">'+links.map(([href,label,name])=>item(href,label,name)).join("")+'</nav><div class="public-drawer-footer sidebar-footer"></div>';
  const footer=drawer.querySelector(".public-drawer-footer");
  if(isAuthenticated){
   const account=document.createElement("div");account.className="sidebar-account";
