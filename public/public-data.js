@@ -167,7 +167,7 @@ async function loadMatrix() {
     const ledgerTotal = contributionLedgerTotal(ledgerRows || [], activeMemberIds);
     const difference = ledgerTotal - matrixTotal;
     if (Math.abs(difference) > 0.01) {
-      reconciliationNotice = '<div class="error" role="alert"><strong>হিসাব মিলছে না — Super Admin যাচাই করুন</strong><p>Active member ledger ও DATA Matrix-এর মধ্যে ' + money(Math.abs(difference)) + ' পার্থক্য আছে। ' + (difference > 0 ? 'Ledger-এ বেশি' : 'DATA Matrix-এ বেশি') + '। Save করার আগে সংশ্লিষ্ট লেনদেন ও মাসের হিসাব মিলিয়ে নিন।</p></div>';
+      reconciliationNotice = '<div class="error" role="alert"><strong>'+tr("হিসাব মিলছে না — সুপার অ্যাডমিন যাচাই করুন","Financial reconciliation mismatch — Super Admin review required")+'</strong><p>'+tr("সক্রিয় সদস্যদের হিসাবের খতিয়ান ও জমার তালিকার মধ্যে ","Between the active member ledger and DATA matrix, ")+money(Math.abs(difference))+tr(" পার্থক্য আছে। "," difference found. ")+(difference > 0 ? tr("খতিয়ানে বেশি","Higher in the ledger") : tr("জমার তালিকায় বেশি","Higher in the DATA matrix"))+tr("। সংরক্ষণের আগে সংশ্লিষ্ট লেনদেন ও মাসের হিসাব মিলিয়ে নিন।",". Reconcile the related transactions and monthly totals before saving.")+'</p></div>';
     }
   }
   if (!members.length) { root.innerHTML = "<h1>Member Contribution Matrix</h1>" + empty("এখনো কোনো Active Member পাওয়া যায়নি।"); return; }
