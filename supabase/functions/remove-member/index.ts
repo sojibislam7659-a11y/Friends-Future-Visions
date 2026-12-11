@@ -70,7 +70,7 @@ Deno.serve(async (req: Request) => {
   });
   if (preflightError) return json({ error: "Removal safety check failed: " + preflightError.message }, 500);
   if (!preflight?.success) return json({ error: preflight?.error || "Member safety check failed." }, 404);
-  if (!preflight.can_remove) return json({ success: false, can_remove: false, blockers: preflight.blockers || [] }, 409);
+  if (!preflight.can_remove) return json({ success: false, can_remove: false, blockers: preflight.blockers || [] });
 
   const pathsByBucket = new Map<string, Set<string>>();
   const addPath = (bucket: string, path: string | null | undefined) => {
@@ -138,6 +138,14 @@ Deno.serve(async (req: Request) => {
       }, 500);
     }
   }
+
+  const { error: personalCleanupError } = await admin.rpc("member_removal_cleanup_personal", {
+    p_member_id: memberId, p_actor_id: actorId
+  });
+  if (personalCleanupError) return json({
+    error: "Login is disabled and member files are cleaned, but personal database cleanup failed. Retry Remove Member. " + personalCleanupError.message,
+    partial: true
+  }, 500);
 
   const authUserId = member.auth_user_id;
   if (authUserId) {
