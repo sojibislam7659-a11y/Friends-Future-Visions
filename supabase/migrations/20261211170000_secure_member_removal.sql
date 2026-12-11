@@ -61,7 +61,7 @@ BEGIN
     RAISE EXCEPTION 'Super Admin permission required' USING ERRCODE='42501';
   END IF;
 
-  SELECT id, member_no, full_name, status, auth_user_id
+  SELECT id, member_no, full_name, email, status, auth_user_id
     INTO m FROM public.members WHERE id=p_member_id;
   IF NOT FOUND THEN
     RETURN jsonb_build_object('success',false,'error','Member record not found');
@@ -77,6 +77,13 @@ BEGIN
     END IF;
     SELECT count(*) INTO n FROM public.members WHERE auth_user_id=v_auth_id AND id<>p_member_id;
     IF n>0 THEN v_blockers := v_blockers || jsonb_build_array(jsonb_build_object('code','SHARED_AUTH','count',n,'message','This Login account is linked to another member record.')); END IF;
+  END IF;
+
+  SELECT count(*) INTO n FROM public.profiles p
+    WHERE lower(p.email)=lower(m.email)
+      AND (v_auth_id IS NULL OR p.id<>v_auth_id);
+  IF n>0 THEN
+    v_blockers := v_blockers || jsonb_build_array(jsonb_build_object('code','UNLINKED_LOGIN','count',n,'message','A separate login profile uses this member email but is not linked to this member. Resolve the account link before removal.'));
   END IF;
 
   SELECT count(*) INTO n FROM public.financial_transactions WHERE member_id=p_member_id;
