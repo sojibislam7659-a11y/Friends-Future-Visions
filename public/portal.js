@@ -444,7 +444,7 @@ async function renderDashboard(){
  const activeLedgerContributions=contributionLedgerTotal(ledgerResult.data||[],activeMemberIds);
  const contributionDifference=activeLedgerContributions-totalMemberPaid;
  const reconciliationNotice=access.role==="super_admin"&&Math.abs(contributionDifference)>0.01
-  ?'<div class="error" role="alert"><strong>হিসাব মিলছে না — যাচাই প্রয়োজন</strong><p>Active member ledger ও DATA matrix-এর মধ্যে '+money(Math.abs(contributionDifference))+' পার্থক্য আছে। '+(contributionDifference>0?'Ledger-এ বেশি':'DATA matrix-এ বেশি')+'. DATA এবং Financial Ledger মিলিয়ে সংশোধন করুন।</p></div>'
+  ?'<div class="error" role="alert"><strong>'+t("হিসাব মিলছে না — যাচাই প্রয়োজন","Financial reconciliation issue — review required")+'</strong><p>'+t("সক্রিয় সদস্যদের হিসাবের খতিয়ান ও জমার তালিকার মধ্যে ","Between the active-member ledger and DATA matrix, ")+money(Math.abs(contributionDifference))+t(" পার্থক্য আছে। "," difference found. ")+(contributionDifference>0?t("খতিয়ানে বেশি","Higher in the ledger"):t("জমার তালিকায় বেশি","Higher in the DATA matrix"))+t(". DATA ও আর্থিক খতিয়ান মিলিয়ে সংশোধন করুন।",". Reconcile the DATA matrix and Financial Ledger.")+'</p></div>'
   :"";
 
  setPage('<p class="lead">'+t("কমিটির যাচাইকৃত আর্থিক সারসংক্ষেপ। সদস্যদের ব্যক্তিগত তথ্য এখানে প্রকাশ করা হয় না।","Verified committee-wide financial summary. Individual member details are not shown here.")+'</p>'+(access.role==="member"?'<div class="form-actions dashboard-statement-action"><a class="button" href="statement.html">'+icon("data")+' '+t("আমার স্টেটমেন্ট","My Statement")+'</a></div>':"")+reconciliationNotice+'<div class=\"grid\">'+
