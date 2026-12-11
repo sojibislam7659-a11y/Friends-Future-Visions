@@ -161,6 +161,18 @@ const uiPhraseTranslations={
   ["Super Admin Control Panel","সুপার অ্যাডমিন নিয়ন্ত্রণ প্যানেল"],
   ["সব কমিটি ডেটা, আর্থিক লেনদেন, সদস্য, প্রমাণপত্র ও নোটিশ এখান থেকে নিয়ন্ত্রণ করো।","কমিটির তথ্য, আর্থিক লেনদেন, সদস্য, প্রমাণপত্র ও নোটিশ এখান থেকে নিয়ন্ত্রণ করুন।"],
   ["নির্বাচিত Active member-এর Login Account তৈরি/Temporary Password সেট করবেন?","নির্বাচিত সক্রিয় সদস্যের লগইন অ্যাকাউন্ট তৈরি বা অস্থায়ী পাসওয়ার্ড নির্ধারণ করবেন?"]
+,
+  ["Payment","পেমেন্ট"],["Active","সক্রিয়"],["Payment QR","পেমেন্টের QR কোড"],
+  ["এই মাধ্যমে Send Money","এই মাধ্যমে টাকা পাঠান"],
+  ["নম্বর কপি করে bKash/Nagad-এর অফিসিয়াল অ্যাপে Send Money সম্পন্ন করুন। OTP/PIN শুধু অফিসিয়াল অ্যাপেই দিন।","নম্বর কপি করে bKash/Nagad-এর অফিসিয়াল অ্যাপে টাকা পাঠান। OTP/PIN শুধু অফিসিয়াল অ্যাপেই দিন।"],
+  ["bKash ও Nagad—দুটির পরিবর্তন একবারে Save হবে। শুধু Super Admin সম্পাদনা করতে পারবেন।","bKash ও Nagad—দুটির পরিবর্তন একবারে সংরক্ষণ হবে। শুধু সুপার অ্যাডমিন সম্পাদনা করতে পারবেন।"],
+  ["QR image (optional)","QR ছবি (ঐচ্ছিক)"],["Remove current QR","বর্তমান QR সরান"],["Published","প্রকাশিত"],
+  ["Upload selected files","নির্বাচিত ফাইল আপলোড করুন"],["Black & White · Recommended","সাদা-কালো · প্রস্তাবিত"],["Keep original colour","মূল রং অপরিবর্তিত রাখুন"],
+  ["Rotation: 0° (default)","ঘোরানো: ০° (ডিফল্ট)"],["Rotate 90° clockwise","ঘড়ির কাঁটার দিকে ৯০° ঘোরান"],["Rotate 180°","১৮০° ঘোরান"],["Rotate 90° counter-clockwise","ঘড়ির কাঁটার বিপরীতে ৯০° ঘোরান"],
+  ["Manual Crop / Rotate","নিজে ছবি ছাঁটাই / ঘোরান"],["Receipt No.","রসিদ নম্বর"],["Sender:","প্রেরক:"],["No active members yet.","এখনো কোনো সক্রিয় সদস্য নেই।"],
+  ["Opening balance","প্রারম্ভিক ব্যালেন্স"],["Cash","নগদ"],["Bank","ব্যাংক"],["Investment","বিনিয়োগ"],["Expense","ব্যয়"],
+  ["MY PROFILE","আমার প্রোফাইল"],["Identity Document","পরিচয়পত্র"],["Birth Registration","জন্মনিবন্ধন"],["Passport","পাসপোর্ট"],["NID","জাতীয় পরিচয়পত্র"],
+  ["File(s) selected","টি ফাইল নির্বাচন করা হয়েছে"],["file(s) selected","টি ফাইল নির্বাচন করা হয়েছে"]
 
  ],
  en:[
@@ -216,6 +228,16 @@ const uiPhraseTranslations={
   ["সুপার অ্যাডমিন নিয়ন্ত্রণ প্যানেল","Super Admin control panel"],
   ["কমিটির তথ্য, আর্থিক লেনদেন, সদস্য, প্রমাণপত্র ও নোটিশ এখান থেকে নিয়ন্ত্রণ করুন।","Manage committee data, financial transactions, members, proofs and notices here."],
   ["নির্বাচিত সক্রিয় সদস্যের লগইন অ্যাকাউন্ট তৈরি বা অস্থায়ী পাসওয়ার্ড নির্ধারণ করবেন?","Create a login account or set a temporary password for the selected active member?"]
+,
+  ["পেমেন্ট","Payment"],["সক্রিয়","Active"],["পেমেন্টের QR কোড","Payment QR"],
+  ["এই মাধ্যমে টাকা পাঠান","Send money with this method"],
+  ["নম্বর কপি করে bKash/Nagad-এর অফিসিয়াল অ্যাপে টাকা পাঠান। OTP/PIN শুধু অফিসিয়াল অ্যাপেই দিন।","Copy the number and send money in the official bKash/Nagad app. Enter OTP/PIN only in the official app."],
+  ["bKash ও Nagad—দুটির পরিবর্তন একবারে সংরক্ষণ হবে। শুধু সুপার অ্যাডমিন সম্পাদনা করতে পারবেন।","Changes to bKash and Nagad settings are saved together. Only the Super Admin can edit them."],
+  ["QR ছবি (ঐচ্ছিক)","QR image (optional)"],["বর্তমান QR সরান","Remove current QR"],["প্রকাশিত","Published"],
+  ["নির্বাচিত ফাইল আপলোড করুন","Upload selected files"],["সাদা-কালো · প্রস্তাবিত","Black & White · Recommended"],["মূল রং অপরিবর্তিত রাখুন","Keep original colour"],
+  ["ঘোরানো: ০° (ডিফল্ট)","Rotation: 0° (default)"],["ঘড়ির কাঁটার দিকে ৯০° ঘোরান","Rotate 90° clockwise"],["১৮০° ঘোরান","Rotate 180°"],["ঘড়ির কাঁটার বিপরীতে ৯০° ঘোরান","Rotate 90° counter-clockwise"],
+  ["নিজে ছবি ছাঁটাই / ঘোরান","Manual Crop / Rotate"],["রসিদ নম্বর","Receipt No."],["প্রেরক:","Sender:"],["প্রারম্ভিক ব্যালেন্স","Opening balance"],["নগদ","Cash"],["ব্যাংক","Bank"],["বিনিয়োগ","Investment"],["ব্যয়","Expense"],
+  ["আমার প্রোফাইল","MY PROFILE"],["পরিচয়পত্র","Identity Document"],["জন্মনিবন্ধন","Birth Registration"],["পাসপোর্ট","Passport"],["জাতীয় পরিচয়পত্র","NID"]
 
  ]
 };
@@ -240,7 +262,7 @@ function localizePageUI(){
   }
   return value;
  };
- root.querySelectorAll("h1,h2,h3,label,button,a,summary,legend,figcaption,small,th,option,p,.lead,.muted,.empty,.notice,.success,.error,.pill").forEach(element=>{
+ root.querySelectorAll("h1,h2,h3,label,button,a,summary,legend,figcaption,small,th,td,span,option,p,.lead,.muted,.empty,.notice,.success,.error,.pill").forEach(element=>{
   if(element.closest("[data-no-translate],.list-item,.notification-list,.person,.member-profile-summary,.member-profile-field"))return;
   const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT),nodes=[];
   while(walker.nextNode())nodes.push(walker.currentNode);
