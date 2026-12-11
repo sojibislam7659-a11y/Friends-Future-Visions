@@ -212,12 +212,15 @@ BEGIN
   IF v_status<>'inactive' THEN RAISE EXCEPTION 'Member must be inactive before personal cleanup'; END IF;
 
   PERFORM set_config('app.member_removal','on',true);
-  UPDATE public.admin_change_audit SET old_record=NULL,new_record=NULL
+  UPDATE public.admin_change_audit SET old_record=NULL,new_record=NULL,record_id=NULL
     WHERE table_name='member_private_documents'
       AND record_id IN (SELECT id::text FROM public.member_private_documents WHERE member_id=p_member_id);
-  UPDATE public.admin_change_audit SET old_record=NULL,new_record=NULL
+  UPDATE public.admin_change_audit SET old_record=NULL,new_record=NULL,record_id=NULL
     WHERE table_name='profile_change_requests'
       AND record_id IN (SELECT id::text FROM public.profile_change_requests WHERE member_id=p_member_id);
+  UPDATE public.admin_change_audit SET old_record=NULL,new_record=NULL,record_id=NULL
+    WHERE table_name='member_contribution_rates'
+      AND record_id IN (SELECT id::text FROM public.member_contribution_rates WHERE member_id=p_member_id);
 
   DELETE FROM public.member_private_documents WHERE member_id=p_member_id;
   DELETE FROM public.profile_change_requests WHERE member_id=p_member_id;
@@ -252,9 +255,12 @@ BEGIN
   PERFORM set_config('app.member_removal','on',true);
   DELETE FROM public.members WHERE id=p_member_id;
   IF p_auth_user_id IS NOT NULL THEN DELETE FROM public.profiles WHERE id=p_auth_user_id; END IF;
-  UPDATE public.admin_change_audit SET old_record=NULL,new_record=NULL
+  UPDATE public.admin_change_audit SET old_record=NULL,new_record=NULL,record_id=NULL
     WHERE (table_name='members' AND record_id=p_member_id::text)
        OR (table_name='profiles' AND record_id=p_auth_user_id::text);
+  IF p_auth_user_id IS NOT NULL THEN
+    UPDATE public.admin_change_audit SET changed_by=NULL WHERE changed_by=p_auth_user_id;
+  END IF;
   RETURN jsonb_build_object('success',true,'removed',true);
 END;
 $function$;
