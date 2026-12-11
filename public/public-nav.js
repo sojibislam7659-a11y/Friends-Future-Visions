@@ -3,6 +3,8 @@ import { BRAND_LOGO_SVG } from "./brand-logo.js";
 import { installPwa } from "./pwa.js";
 const home=document.getElementById("siteHome"),menu=document.getElementById("siteMenu"),nav=document.getElementById("siteNav"),bell=document.getElementById("siteBell"),login=document.getElementById("siteLogin");
 let publicThemeButton=null;
+let language="bn";try{language=localStorage.getItem("ffv-lang")==="en"?"en":"bn"}catch{}
+const t=(bn,en)=>language==="bn"?bn:en;
 const icon={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',rules:'<path d="M7 3h10l3 3v15H7zM17 3v4h4M10 11h7M10 15h7"/>',members:'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/>',data:'<path d="M4 19V5M4 19h17M8 15l4-4 3 2 5-7"/>',due:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>',proof:'<path d="M7 3h8l4 4v14H7zM15 3v5h5"/>',payment:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>',admin:'<path d="M12 3 4 6v5c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6z"/>'};
 function setupPublicTheme(){
  const actions=document.querySelector(".actions");
@@ -90,7 +92,7 @@ async function loadPublicTicker(){
 function showPublicNavigation(){
  setupPublicTheme();
  home.href="index.html";
- nav.innerHTML=item("rules.html","RULES","rules")+item("data.html","DATA","data");
+ nav.innerHTML=item("rules.html",t("নিয়মাবলি","RULES"),"rules")+item("data.html",t("তথ্য","DATA"),"data");
  addPublicMobileNav(false);
  menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-controls","siteNav");
  buildPublicDrawer(false,"public","Friends Future Vision Forever");
@@ -122,7 +124,7 @@ async function init(){
  home.href="dashboard.html";
  setupPublicTheme();
  const role=profile.role;
- const links=[item("rules.html","RULES","rules"),item("member-info.html","MEMBER INFO","members"),item("data.html","DATA","data"),item("personal-due.html","PERSONAL DUE","due"),item("proof.html","PROOF","proof"),item("payment.html","PAYMENT","payment"),...(role==="super_admin"?[item("admin.html","SUPER ADMIN","admin")]:[]),...(role==="member"?[item("statement.html","MY STATEMENT","data"),item("member.html","MY PROFILE","members")]:[])];
+ const links=[item("rules.html",t("নিয়মাবলি","RULES"),"rules"),item("member-info.html",t("সদস্য তথ্য","MEMBER INFO"),"members"),item("data.html",t("তথ্য","DATA"),"data"),item("personal-due.html",t("জমা ও বকেয়া","DEPOSITS & DUE"),"due"),item("proof.html",t("জমার প্রমাণ","PROOF"),"proof"),item("payment.html",t("পেমেন্ট","PAYMENT"),"payment"),...(role==="super_admin"?[item("admin.html",t("সুপার অ্যাডমিন","SUPER ADMIN"),"admin")]:[]),...(role==="member"?[item("statement.html",t("আমার বিবরণী","MY STATEMENT"),"data"),item("member.html",t("আমার প্রোফাইল","MY PROFILE"),"members")]:[])];
  nav.innerHTML=links.join("");
  addPublicMobileNav(true);
  menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-controls","siteNav");
