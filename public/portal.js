@@ -932,14 +932,14 @@ async function renderAdmin(){
    const previewResult=await supabase.functions.invoke("remove-member",{body:{action:"preview",member_id:memberId}});
    if(previewResult.error||!previewResult.data?.success){
     const blockers=previewResult.data?.blockers||[];
-    const detail=blockers.map(item=>item.message+" ("+item.count+")").join("\\n");
-    alert((previewResult.data?.error||"সদস্য মুছে ফেলা যাবে না।")+(detail?"\\n"+detail:""));
+    const detail=blockers.map(item=>item.message+" ("+item.count+")").join("\n");
+    alert((previewResult.data?.error||"সদস্য মুছে ফেলা যাবে না।")+(detail?"\n"+detail:""));
     button.disabled=false;return;
    }
    const preview=previewResult.data;
-   const firstConfirm=confirm("প্রথম যাচাই — "+memberName+" ("+memberNo+")\\n\\nএই সদস্যের Login বন্ধ হবে এবং ব্যক্তিগত তথ্য, Member record ও ব্যক্তিগত Storage file স্থায়ীভাবে মুছে যাবে।\\n\\nমুছে ফেলার ফাইল: "+String(preview.file_count||0)+"টি\\nআর্থিক লেনদেন: ০\\n\\nআপনি কি এগোতে চান?");
+   const firstConfirm=confirm("প্রথম যাচাই — "+memberName+" ("+memberNo+")\n\nএই সদস্যের Login বন্ধ হবে এবং ব্যক্তিগত তথ্য, Member record ও ব্যক্তিগত Storage file স্থায়ীভাবে মুছে যাবে।\n\nমুছে ফেলার ফাইল: "+String(preview.file_count||0)+"টি\nআর্থিক লেনদেন: ০\n\nআপনি কি এগোতে চান?");
    if(!firstConfirm){button.disabled=false;return}
-   const typed=prompt("দ্বিতীয় যাচাই — নিশ্চিত করতে নিচের Member ID হুবহু লিখুন:\\n"+memberNo);
+   const typed=prompt("দ্বিতীয় যাচাই — নিশ্চিত করতে নিচের Member ID হুবহু লিখুন:\n"+memberNo);
    if(String(typed||"").trim()!==memberNo){toast("Member ID মেলেনি। Delete বাতিল হয়েছে।",true);button.disabled=false;return}
    const result=await supabase.functions.invoke("remove-member",{body:{action:"remove",member_id:memberId,confirmation:typed}});
    if(result.error||!result.data?.success){
