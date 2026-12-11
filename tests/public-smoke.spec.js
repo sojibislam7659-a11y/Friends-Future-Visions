@@ -39,13 +39,15 @@ test("Unauthenticated visitor can view aggregate-only public Data", async ({ pag
   await expect(page.locator("#publicData")).not.toContainText("Member ID");
   expect(pageErrors, "Public Data page JavaScript errors detected").toEqual([]);
 
+  await expect(page.locator(".public-mobile-nav a[href='data.html']")).toHaveCount(1);
   if ((page.viewportSize()?.width || 9999) <= 600) {
+    await expect(page.locator(".public-mobile-nav")).toBeVisible();
     await page.locator(".public-more-button").click();
   } else {
     await page.locator("#siteMenu").click();
   }
   await expect(page.locator(".public-drawer")).toBeVisible();
-  await expect(page.locator(".public-drawer-nav")).toContainText("DATA");
+  await expect(page.locator(".public-drawer-nav a[href='login.html']")).toContainText(/LOGIN|লগইন/);
   await page.screenshot({ path: `playwright-release-results/public-data-${page.viewportSize()?.width || "unknown"}.png`, fullPage: true });
 });
 
