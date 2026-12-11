@@ -1,5 +1,6 @@
 import {supabase,supabaseReady} from "./supabase-client.js";
 import { BRAND_LOGO_SVG } from "./brand-logo.js";
+import { applySharedSidebar } from "./shared-sidebar.js";
 import { installPwa } from "./pwa.js";
 const home=document.getElementById("siteHome"),menu=document.getElementById("siteMenu"),nav=document.getElementById("siteNav"),bell=document.getElementById("siteBell"),login=document.getElementById("siteLogin");
 let publicThemeButton=null;
@@ -64,6 +65,7 @@ function buildPublicDrawer(isAuthenticated,role,displayName,email=""){
  const safe=value=>String(value||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  const roleLabel=role==="super_admin"?t("সুপার অ্যাডমিন","Super Admin"):t("সদস্য","Member");
  drawer.innerHTML='<div class="public-drawer-head sidebar-head"><a class="public-drawer-brand sidebar-brand" href="'+(isAuthenticated?"dashboard.html":"index.html")+'">'+BRAND_LOGO_SVG+'<strong>'+safe(String(displayName||"Friends Future Vision Forever").toLocaleUpperCase("en-US"))+'</strong></a><button type="button" class="icon-button public-drawer-close drawer-close" aria-label="'+t("মেনু বন্ধ করুন","Close menu")+'">×</button></div><nav class="public-drawer-nav sidebar-nav">'+links.map(([href,label,name])=>item(href,label,name)).join("")+'</nav><div class="public-drawer-footer sidebar-footer"></div>';
+ applySharedSidebar(drawer,{ariaLabel:t("প্রধান মেনু","Main menu")});
  const footer=drawer.querySelector(".public-drawer-footer");
  if(isAuthenticated){
   const account=document.createElement("div");account.className="sidebar-account";
