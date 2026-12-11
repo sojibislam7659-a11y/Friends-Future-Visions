@@ -22,7 +22,7 @@ const empty = message => '<div class="empty">' + esc(message) + "</div>";
 
 function addLanguageToggle() {
   const actions = document.querySelector(".topbar .actions");
-  if (!actions || document.getElementById("rulesLanguageToggle")) return;
+  if (!actions || document.getElementById("rulesLanguageToggle") || document.getElementById("publicLanguageToggle")) return;
   const button = document.createElement("button");
   button.type = "button";
   button.id = "rulesLanguageToggle";
