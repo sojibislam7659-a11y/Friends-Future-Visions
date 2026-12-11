@@ -45,7 +45,7 @@ function localizeToastMessage(message){
  return value;
 }
 let toastTimer=null;
-function toast(message,isError=false){
+function toast(message,isError=){
  let n=document.getElementById("globalToast");
  if(!n){n=document.createElement("div");n.id="globalToast";n.className="toast";n.setAttribute("role","alert");n.setAttribute("aria-live","assertive");document.body.append(n)}
  n.className="toast"+(isError?" toast-error":"");
@@ -173,6 +173,12 @@ const uiPhraseTranslations={
   ["Opening balance","প্রারম্ভিক ব্যালেন্স"],["Cash","নগদ"],["Bank","ব্যাংক"],["Investment","বিনিয়োগ"],["Expense","ব্যয়"],
   ["MY PROFILE","আমার প্রোফাইল"],["Identity Document","পরিচয়পত্র"],["Birth Registration","জন্মনিবন্ধন"],["Passport","পাসপোর্ট"],["NID","জাতীয় পরিচয়পত্র"],
   ["File(s) selected","টি ফাইল নির্বাচন করা হয়েছে"],["file(s) selected","টি ফাইল নির্বাচন করা হয়েছে"]
+,
+  ["My Profile","আমার প্রোফাইল"],["Time","সময়"],["Table","টেবিল"],["Action","কার্যক্রম"],["Record","রেকর্ড"],["Changed fields / Details","পরিবর্তিত ক্ষেত্র / বিস্তারিত"],["Actor","পরিবর্তনকারী"],
+  ["কোনো Payment submission নেই।","কোনো পেমেন্ট জমার অনুরোধ নেই।"],["Payment verified and added once to ledger.","পেমেন্ট যাচাই করে একবারই আর্থিক খতিয়ানে যোগ করা হয়েছে।"],["Payment rejected.","পেমেন্ট প্রত্যাখ্যান করা হয়েছে।"],
+  ["Audit log লোড হচ্ছে…","পরিবর্তনের ইতিহাস লোড হচ্ছে…"],["এখনো কোনো Admin change record নেই।","এখনো কোনো অ্যাডমিন পরিবর্তনের রেকর্ড নেই।"],
+  ["Audit log লোড করা যায়নি","পরিবর্তনের ইতিহাস লোড করা যায়নি"],
+  ["এই ডিভাইসে Push চালু করুন","এই ডিভাইসে নোটিফিকেশন চালু করুন"],["এই ডিভাইসে Push চালু হয়েছে।","এই ডিভাইসে নোটিফিকেশন চালু হয়েছে।"]
 
  ],
  en:[
@@ -238,6 +244,11 @@ const uiPhraseTranslations={
   ["ঘোরানো: ০° (ডিফল্ট)","Rotation: 0° (default)"],["ঘড়ির কাঁটার দিকে ৯০° ঘোরান","Rotate 90° clockwise"],["১৮০° ঘোরান","Rotate 180°"],["ঘড়ির কাঁটার বিপরীতে ৯০° ঘোরান","Rotate 90° counter-clockwise"],
   ["নিজে ছবি ছাঁটাই / ঘোরান","Manual Crop / Rotate"],["রসিদ নম্বর","Receipt No."],["প্রেরক:","Sender:"],["প্রারম্ভিক ব্যালেন্স","Opening balance"],["নগদ","Cash"],["ব্যাংক","Bank"],["বিনিয়োগ","Investment"],["ব্যয়","Expense"],
   ["আমার প্রোফাইল","MY PROFILE"],["পরিচয়পত্র","Identity Document"],["জন্মনিবন্ধন","Birth Registration"],["পাসপোর্ট","Passport"],["জাতীয় পরিচয়পত্র","NID"]
+,
+  ["আমার প্রোফাইল","My Profile"],["সময়","Time"],["টেবিল","Table"],["কার্যক্রম","Action"],["রেকর্ড","Record"],["পরিবর্তিত ক্ষেত্র / বিস্তারিত","Changed fields / Details"],["পরিবর্তনকারী","Actor"],
+  ["কোনো পেমেন্ট জমার অনুরোধ নেই।","There are no payment submissions."],["পেমেন্ট যাচাই করে একবারই আর্থিক খতিয়ানে যোগ করা হয়েছে।","Payment verified and added once to the ledger."],["পেমেন্ট প্রত্যাখ্যান করা হয়েছে।","Payment rejected."],
+  ["পরিবর্তনের ইতিহাস লোড হচ্ছে…","Loading change history…"],["এখনো কোনো অ্যাডমিন পরিবর্তনের রেকর্ড নেই।","No admin change records yet."],["পরিবর্তনের ইতিহাস লোড করা যায়নি","Could not load change history"],
+  ["এই ডিভাইসে নোটিফিকেশন চালু করুন","Enable notifications on this device"],["এই ডিভাইসে নোটিফিকেশন চালু হয়েছে।","Notifications enabled on this device."]
 
  ]
 };
@@ -1193,11 +1204,11 @@ async function renderAdmin(){
   auditToggle.textContent=opening?"Audit বন্ধ করুন":"Audit দেখুন · সর্বশেষ ৫০টি";
   if(!opening||auditLoaded)return;
   auditToggle.disabled=true;
-  auditBox.innerHTML=empty("Audit log লোড হচ্ছে…");
+  auditBox.innerHTML=empty(t("পরিবর্তনের ইতিহাস লোড হচ্ছে…","Loading change history…"));
   try{
    const {data:auditRows,error:auditError}=await supabase.from("admin_change_audit").select("id,table_name,record_id,operation,old_record,new_record,changed_by,changed_at").order("changed_at",{ascending:false}).limit(50);
    if(auditError)throw auditError;
-   if(!auditRows?.length)auditBox.innerHTML=empty("এখনো কোনো Admin change record নেই।");
+   if(!auditRows?.length)auditBox.innerHTML=empty(t("এখনো কোনো অ্যাডমিন পরিবর্তনের রেকর্ড নেই।","No admin change records yet."));
    else auditBox.innerHTML='<table><thead><tr><th>সময়</th><th>Table</th><th>Action</th><th>Record</th><th>Changed fields / Details</th><th>Actor</th></tr></thead><tbody>'+auditRows.map(a=>{
     const before=a.old_record||{},after=a.new_record||{};
     const keys=[...new Set([...Object.keys(before),...Object.keys(after)])].filter(key=>JSON.stringify(before[key])!==JSON.stringify(after[key]));
@@ -1206,7 +1217,7 @@ async function renderAdmin(){
     return '<tr><td>'+esc(new Date(a.changed_at).toLocaleString())+'</td><td>'+esc(a.table_name)+'</td><td>'+esc(a.operation)+'</td><td>'+esc(a.record_id||"—")+'</td><td><details><summary>'+esc(keys.slice(0,6).join(", ")||"Record details")+'</summary><pre>'+esc(JSON.stringify(details,null,2))+'</pre></details></td><td>'+esc(a.changed_by||"System / Service")+'</td></tr>';
    }).join("")+'</tbody></table>';
    auditLoaded=true;
-  }catch(error){auditBox.innerHTML=empty("Audit log লোড করা যায়নি: "+(error.message||"Unknown error"))}
+  }catch(error){auditBox.innerHTML=empty(t("পরিবর্তনের ইতিহাস লোড করা যায়নি: ","Could not load change history: ")+(error.message||"Unknown error"))}
   finally{auditToggle.disabled=false}
  });
  document.getElementById("transactionForm").addEventListener("submit",async e=>{
