@@ -47,3 +47,7 @@ $function$;
 
 REVOKE ALL ON FUNCTION public.claim_first_login_password_prompt() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.claim_first_login_password_prompt() TO authenticated;
+
+-- This function is invoked only by the existing table trigger. It is not an
+-- RPC endpoint and does not need direct execution rights for API roles.
+REVOKE ALL ON FUNCTION private.assign_payment_receipt_no() FROM PUBLIC, anon, authenticated;
