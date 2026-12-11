@@ -9,6 +9,8 @@ test("Member can sign in and load the authenticated dashboard", async ({ page })
 
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") console.log("BROWSER_CONSOLE_ERROR", message.text()); });
+  page.on("requestfailed", request => console.log("BROWSER_REQUEST_FAILED", request.url(), request.failure()?.errorText));
 
   await page.goto(`${baseURL}/login.html`, { waitUntil: "domcontentloaded" });
   await expect(page.locator("#loginForm")).toBeVisible();
