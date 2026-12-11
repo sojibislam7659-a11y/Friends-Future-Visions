@@ -21,6 +21,8 @@ test("Login screen loads and exposes required controls", async ({ page }) => {
 test("Unauthenticated visitor cannot enter the authenticated dashboard", async ({ page }) => {
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") console.log("BROWSER_CONSOLE_ERROR", message.text()); });
+  page.on("requestfailed", request => console.log("BROWSER_REQUEST_FAILED", request.url(), request.failure()?.errorText));
 
   await page.goto(`${baseURL}/dashboard.html`, { waitUntil: "domcontentloaded" });
   await expect(page).toHaveURL(/\/login(?:\.html)?(?:$|[?#])/, { timeout: 25000 });
