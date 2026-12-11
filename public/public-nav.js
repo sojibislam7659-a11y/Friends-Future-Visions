@@ -1,5 +1,6 @@
 import {supabase,supabaseReady} from "./supabase-client.js";
 import { BRAND_LOGO_SVG } from "./brand-logo.js";
+import { applySharedSidebar } from "./shared-sidebar.js";
 import { installPwa } from "./pwa.js";
 const home=document.getElementById("siteHome"),menu=document.getElementById("siteMenu"),nav=document.getElementById("siteNav"),bell=document.getElementById("siteBell"),login=document.getElementById("siteLogin");
 let publicThemeButton=null;
@@ -87,6 +88,7 @@ function buildPublicDrawer(isAuthenticated,role,displayName,email=""){
  }else{
   const loginButton=document.createElement("a");loginButton.className="button public-drawer-login";loginButton.href="login.html";loginButton.textContent=t("লগইন","Login");footer.append(loginButton);
  }
+ applySharedSidebar(drawer,{ariaLabel:t("প্রধান মেনু","Main menu")});
  shell.append(backdrop,drawer);
  const close=()=>{drawer.hidden=true;backdrop.hidden=true;menu?.setAttribute("aria-expanded","false")};
  const toggle=()=>{const open=drawer.hidden;close();drawer.hidden=!open;backdrop.hidden=!open;menu?.setAttribute("aria-expanded",String(!open))};

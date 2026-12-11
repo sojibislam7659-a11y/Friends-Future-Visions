@@ -1,6 +1,7 @@
 import { supabase } from "./supabase-client.js";
 import { requireRole } from "./auth-guard.js";
 import { BRAND_LOGO_SVG } from "./brand-logo.js";
+import { applySharedSidebar } from "./shared-sidebar.js";
 import { installPwa } from "./pwa.js";
 
 const root = document.getElementById("statementApp");
@@ -133,6 +134,7 @@ async function main() {
     '<p class="statement-footnote">এই বিবরণী Website-এর হিসাব থেকে স্বয়ংক্রিয়ভাবে তৈরি হয়েছে। কোনো অমিল মনে হলে Super Admin-এর সঙ্গে যোগাযোগ করুন।</p><footer>Friends Future Vision Forever · Member Copy · Private</footer></div>';
 
 
+  applySharedSidebar(document.getElementById("statementSidebar"),{ariaLabel:statementLang==="bn"?"প্রধান মেনু":"Main menu"});
   const statementLabels=statementLang==="bn"?{
    "Member Statement":"সদস্য বিবরণী","Official contribution and due statement · হিসাবের সময়সীমা ১ জানুয়ারি ২০২৭ থেকে":"আনুষ্ঠানিক জমা ও বকেয়ার বিবরণী · হিসাবের সময়সীমা ১ জানুয়ারি ২০২৭ থেকে",
    "Member Info":"সদস্য তথ্য","Dashboard":"ড্যাশবোর্ড","PERSONAL DUE":"জমা ও বকেয়া","PROOF":"জমার প্রমাণ","PAYMENT":"পেমেন্ট","SUPER ADMIN":"সুপার অ্যাডমিন","MY STATEMENT":"আমার বিবরণী","MY PROFILE":"আমার প্রোফাইল",
