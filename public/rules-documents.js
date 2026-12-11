@@ -222,7 +222,7 @@ async function load() {
       const { data: inserted, error: insertError } = await supabase
         .from("committee_documents").insert(records).select("id");
       if (insertError) throw insertError;
-      if (insertedIds.length !== files.length) throw new Error("Not all page records were created.");
+      if (inserted?.length !== files.length) throw new Error("Not all page records were created.");
 
       status.textContent = tr("নতুন পৃষ্ঠাগুলো যোগ হয়েছে।", "New pages added.");
       alert(tr("নতুন পৃষ্ঠাগুলো যোগ হয়েছে। আগের পৃষ্ঠাগুলো অক্ষত আছে।", "New pages have been added. Existing pages are unchanged."));
