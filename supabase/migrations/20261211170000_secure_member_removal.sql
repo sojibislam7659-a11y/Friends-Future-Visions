@@ -203,6 +203,7 @@ SET search_path TO ''
 AS $function$
 DECLARE
   v_status text;
+  check_result jsonb;
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.profiles WHERE id=p_actor_id AND role='super_admin') THEN
     RAISE EXCEPTION 'Super Admin permission required' USING ERRCODE='42501';
@@ -210,6 +211,10 @@ BEGIN
   SELECT status INTO v_status FROM public.members WHERE id=p_member_id FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'Member record not found'; END IF;
   IF v_status<>'inactive' THEN RAISE EXCEPTION 'Member must be inactive before personal cleanup'; END IF;
+  check_result := public.member_removal_preflight(p_member_id,p_actor_id);
+  IF coalesce((check_result->>'can_remove')::boolean,false)=false THEN
+    RAISE EXCEPTION 'Member removal became blocked during cleanup: %', check_result->'blockers';
+  END IF;
 
   PERFORM set_config('app.member_removal','on',true);
   UPDATE public.admin_change_audit SET old_record=NULL,new_record=NULL,record_id=NULL
