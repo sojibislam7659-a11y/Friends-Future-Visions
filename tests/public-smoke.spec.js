@@ -44,7 +44,8 @@ test("Unauthenticated visitor can view aggregate-only public Data", async ({ pag
   } else {
     await page.locator("#siteMenu").click();
   }
-  await expect(page.locator("#siteNav")).toContainText("DATA");
+  await expect(page.locator(".public-drawer")).toBeVisible();
+  await expect(page.locator(".public-drawer-nav")).toContainText("DATA");
   await page.screenshot({ path: `playwright-release-results/public-data-${page.viewportSize()?.width || "unknown"}.png`, fullPage: true });
 });
 
